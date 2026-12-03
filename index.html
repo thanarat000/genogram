@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00463c">
+<title>Genogram Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Sarabun:wght@400;500;700&family=Prompt:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&family=Kanit:wght@400;500;700&family=Chakra+Petch:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a clinic tool used at the desk and on the ward, calm and exact
+   IDEA the genogram sheet in a family-medicine chart, drawn for you as you tick
+   PICTURE the live genogram on white paper, large, first
+   COLOUR deep clinic green #00463c, warm paper white, soft sage ground, coral for disease
+   TYPE IBM Plex Sans Thai throughout
+   LAYOUT laptop: paper left (sticky), tabbed panel right. phone: bar, paper, tabs */
+:root{color-scheme:light dark;--bg:light-dark(#eef2ee,#0d1413);--panel:light-dark(#ffffff,#16201d);--soft:light-dark(#f5f8f5,#1b2723);--ink:light-dark(#13201c,#e6eee9);--mute:light-dark(#5b6b66,#98aaa3);--line:light-dark(#dbe3de,#2a3934);--green:#00463c;--green2:#0b5f51;--lime:#e6f5c8;--acc:light-dark(#00695a,#7fd6c0);--coral:#e0533d;--chip:light-dark(#f0f4f1,#202d29);--chipon:light-dark(#00463c,#7fd6c0);--chipink:light-dark(#ffffff,#08211c);--shadow:0 1px 2px rgba(0,40,30,.05),0 6px 20px rgba(0,40,30,.06)}
+:root{--limeb:#c9e3a4;--hh:#00695a;--hhf:rgba(0,105,90,.06);--paperbg:light-dark(#dfe5e1,#26312d)}
+:root[data-skin=earth]{--green:#5b3f2a;--green2:#72513a;--lime:#eadcc2;--limeb:#d4bf98;--acc:light-dark(#8a5a2b,#e0b88a);--bg:light-dark(#f3eee6,#17120e);--panel:light-dark(#fffdf9,#211a15);--soft:light-dark(#faf5ec,#2a211a);--ink:light-dark(#2b2017,#eee4d8);--mute:light-dark(#77685a,#b3a393);--line:light-dark(#e4d9c8,#3b2f25);--chip:light-dark(#f2ebdf,#30261e);--chipon:light-dark(#5b3f2a,#e0b88a);--chipink:light-dark(#fff,#1b130d);--hh:#7a5a3a;--hhf:rgba(122,90,58,.07);--paperbg:light-dark(#e6ddcf,#2e251d)}
+:root[data-skin=spider]{--green:#b5121b;--green2:#930e16;--lime:#d8e4ff;--limeb:#a8bdf0;--acc:light-dark(#1d4fb8,#8fb0ff);--bg:light-dark(#edf0f7,#0c1020);--panel:light-dark(#ffffff,#141a2e);--soft:light-dark(#f5f7fc,#1a2138);--ink:light-dark(#131a2c,#e6eaf5);--mute:light-dark(#5a6278,#9aa3bd);--line:light-dark(#d8deec,#283252);--chip:light-dark(#eef1f8,#1e2642);--chipon:light-dark(#1d4fb8,#8fb0ff);--chipink:light-dark(#fff,#0c1020);--hh:#1d4fb8;--hhf:rgba(29,79,184,.06);--paperbg:light-dark(#dde3f0,#202945)}
+:root[data-skin=bat]{--green:#15171b;--green2:#2b2e35;--lime:#f5c518;--limeb:#d9a900;--acc:light-dark(#8a6a00,#f5c518);--bg:light-dark(#e8e9ec,#0a0b0d);--panel:light-dark(#ffffff,#15171b);--soft:light-dark(#f4f4f6,#1d2025);--ink:light-dark(#15171b,#ececef);--mute:light-dark(#5f636b,#a0a4ad);--line:light-dark(#d7d9de,#2c3038);--chip:light-dark(#eeeff2,#23262c);--chipon:light-dark(#15171b,#f5c518);--chipink:light-dark(#f5c518,#15171b);--hh:#4a4f58;--hhf:rgba(74,79,88,.07);--paperbg:light-dark(#d9dbe0,#1f2228)}
+:root[data-skin=poke]{--green:#2a59b8;--green2:#204a9c;--lime:#ffcb05;--limeb:#e0b000;--acc:light-dark(#d7340f,#ff8a6a);--bg:light-dark(#fff8dc,#0e1526);--panel:light-dark(#ffffff,#16203a);--soft:light-dark(#fffbea,#1b2746);--ink:light-dark(#14213d,#eaf0ff);--mute:light-dark(#5d6680,#a3afcc);--line:light-dark(#efe3b4,#2a3a63);--chip:light-dark(#fff3c4,#203056);--chipon:light-dark(#2a59b8,#ffcb05);--chipink:light-dark(#fff,#14213d);--hh:#2a59b8;--hhf:rgba(42,89,184,.06);--paperbg:light-dark(#f3e9c2,#1f2c4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;margin:0}
+button{font:inherit}
+.gut{padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--green);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:12px}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;max-width:1440px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+h1{font-size:26px;line-height:1;letter-spacing:-.02em;margin:0;font-weight:700}
+.cases{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cases select,.cases input[type=text]{font:inherit;font-size:16px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;padding:7px 12px;min-height:40px}
+.cases select option{color:#13201c}
+.cases input::placeholder{color:rgba(255,255,255,.6)}
+.cases input[type=text]{width:11em;min-height:40px}
+.cases select{max-width:15em}
+.hb{font-size:14px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap}
+.hb:hover{background:rgba(255,255,255,.12)}
+.cases select.hb{flex:0 0 auto;width:auto;max-width:none}
+#sampleCase option{color:#13201c;background:#fff}
+:root[data-skin=bat] header{box-shadow:inset 0 -3px 0 #f5c518}:root[data-skin=bat] .tb.pri{border-color:light-dark(#15171b,#4a4f58)}
+:root[data-skin=spider] header{box-shadow:inset 0 -3px 0 #1d4fb8}:root[data-skin=poke] header{box-shadow:inset 0 -3px 0 #ffcb05}:root[data-skin=earth] header{box-shadow:inset 0 -3px 0 #8a9a5b}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cols label{display:flex;align-items:center;gap:8px;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:4px 8px 4px 4px;background:var(--soft);min-height:44px;cursor:pointer}
+.cols input[type=color]{width:34px;height:34px;border:0;padding:0;background:none;border-radius:8px;cursor:pointer;flex:none}
+.skins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.skins button{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:8px 4px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;line-height:1.2;min-height:44px}
+.skins button.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 25%,transparent)}
+.skins i{display:flex;width:100%;max-width:56px;height:22px;border-radius:7px;overflow:hidden}
+.skins i b{flex:1}
+.hb.solid{background:#fff;color:var(--green);border-color:#fff;font-weight:500}
+@media(max-width:600px){.cases{width:100%}.cases select{flex:1 1 45%;max-width:none}.cases input[type=text]{flex:1 1 45%;width:auto}}
+main{max-width:1440px;margin:0 auto;display:grid;gap:16px;padding-block:16px 48px}
+@media(min-width:980px){main{grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);align-items:start}.paperwrap{position:sticky;top:12px}}
+.paperwrap{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--soft)}
+.tools .sp{flex:1}
+.zoom{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.zoom button{border:0;background:none;color:var(--ink);min-width:42px;min-height:40px;padding:0 10px;cursor:pointer;font-size:15px}
+.zoom button+button{border-left:1px solid var(--line)}
+.zoom button:hover{background:var(--chip)}
+.tb{font-size:14px;min-height:40px;min-width:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tb.pri{background:var(--green);color:#fff;border-color:var(--green);font-weight:500}
+.tb.pri:hover{background:var(--green2)}
+.tb:hover{border-color:var(--acc)}
+.paper{overflow:auto;background:var(--paperbg);height:min(62svh,640px);-webkit-overflow-scrolling:touch}
+@media(min-width:980px){.paper{height:calc(100svh - 150px)}}
+.paper svg{display:block;margin:12px auto;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 6px 18px rgba(0,0,0,.10)}
+.tb.smart{background:var(--lime);color:var(--green);border-color:var(--limeb);font-weight:500}
+.tb.smart:hover{background:#d9eeb5}
+.note{font-size:13px;color:var(--mute);padding:8px 14px;border-top:1px solid var(--line);background:var(--soft)}
+.side{display:grid;gap:12px}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;box-shadow:var(--shadow);position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5}
+.tabs button{border:0;background:none;color:var(--mute);border-radius:10px;min-height:44px;padding:4px 1px;cursor:pointer;font-size:12.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2}
+.tabs button svg{width:18px;height:18px}
+.tabs button.on{background:var(--chipon);color:var(--chipink);font-weight:500}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.card h2{font-size:19px;margin:0 0 12px;line-height:1.25;letter-spacing:-.01em}
+.card h3{font-size:14px;margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-weight:500}
+.card h3.first{border-top:0;padding-top:0;margin-top:12px}
+.people{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{font-size:14px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.pchip:hover{border-color:var(--acc)}
+.pchip.on{background:var(--chipon);color:var(--chipink);border-color:var(--chipon)}
+.pchip i{font-style:normal;font-size:12px;opacity:.8}
+.pchip.add{background:none;border-style:dashed;color:var(--acc)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input[type=text],input[type=number],input[type=date],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;width:100%}
+textarea{min-height:88px;resize:vertical;line-height:1.45}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.seg button{flex:1;font-size:15px;padding:8px;min-height:44px;border:0;background:none;color:var(--ink);cursor:pointer;border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--chipon);color:var(--chipink);font-weight:500}
+.checks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px}
+.ck{display:flex;align-items:center;gap:8px;font-size:15px;min-height:36px;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:9px;padding:5px 11px;min-height:36px;cursor:pointer}
+.chip:hover{border-color:var(--coral)}
+.chip.on{background:var(--coral);border-color:var(--coral);color:#fff}
+.chip.cz.on{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.addrow{display:flex;gap:6px;margin-top:8px}
+.addrow input{flex:1}
+.rel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;align-items:center;margin-bottom:6px}
+.rel span{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{font-size:18px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mute);cursor:pointer}
+.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}
+.add button{font-size:15px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px}
+.add button b{color:var(--acc);font-size:13px}
+.add button:hover{border-color:var(--acc);background:var(--chip)}
+.danger{font-size:14px;color:var(--coral);background:none;border:1px solid var(--coral);border-radius:10px;padding:8px 14px;min-height:42px;cursor:pointer;margin-top:18px}
+.muted{color:var(--mute);font-size:14px}
+.hint{color:var(--mute);font-size:14px;line-height:1.5;margin:0 0 8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#13201c;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:20;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:30;padding:16px}
+.modal .box{background:var(--panel);color:var(--ink);border-radius:18px;padding:16px;max-width:900px;width:100%;max-height:90svh;overflow:auto}
+.modal img{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+.sl{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin-top:12px;font-size:14px;color:var(--mute)}
+.sl input{width:100%;accent-color:var(--green);height:32px}
+.sl output{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink);font-size:14px}
+.ana h3:first-child{border-top:0;padding-top:0;margin-top:4px}
+.ptags{display:flex;flex-wrap:wrap;gap:6px}
+.ptags span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
+.ptags span.w{border-color:#e0a030;background:light-dark(#fdf4e1,#3a2f17)}
+.ptags span.r{border-color:var(--coral);background:light-dark(#fde8e4,#3d1f1a)}
+.ana ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.ana li{font-size:15px;line-height:1.5;padding:8px 10px 8px 12px;border-radius:10px;background:var(--soft);border-left:4px solid var(--line)}
+.ana li.w{border-left-color:#e0a030}.ana li.r{border-left-color:var(--coral)}.ana li.q{border-left-color:#7a8790;color:var(--mute)}
+.anakey{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin:4px 0 6px}
+.anakey span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.anakey .w::before{background:#e0a030}.anakey .r::before{background:var(--coral)}.anakey .q::before{background:#7a8790}
+.refs ul,.refs ol{margin:0;padding-left:1.3em;display:grid;gap:8px;font-size:15px;line-height:1.5}
+.refs a{color:var(--acc);overflow-wrap:anywhere}
+.preview{display:grid;justify-items:end;gap:2px;margin-top:14px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--soft);font-size:13px;color:var(--mute);text-align:right}
+</style>
+
+</head>
+<body>
+<header class="gut">
+  <div class="hrow">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="3" width="11" height="11" rx="1.5" fill="none" style="stroke:var(--lime)" stroke-width="2"/><circle cx="26" cy="8.5" r="5.8" fill="none" style="stroke:var(--lime)" stroke-width="2"/><path d="M7.5 14v4H26v-4M16.8 18v5" style="stroke:var(--lime)" stroke-width="2" fill="none"/><circle cx="16.8" cy="27.5" r="4.5" style="fill:var(--lime)"/></svg>
+      <h1>Genogram</h1>
+    </div>
+    <div class="cases">
+      <select id="caseSel" aria-label="เลือกเคส"></select>
+      <input id="caseName" type="text" aria-label="ชื่อเคส" placeholder="ชื่อเคส">
+      <button class="hb solid" id="newCase">+ เคสใหม่</button>
+      <select class="hb" id="sampleCase" aria-label="เปิดเคสตัวอย่าง"><option value="">ตัวอย่าง ▾</option><option value="1">ตัวอย่างพื้นฐาน</option><option value="2">ซับซ้อน 1: ยายเลี้ยงหลาน</option><option value="3">ซับซ้อน 2: ลูกสาวผู้ดูแล</option></select>
+      <button class="hb" id="delCase">ลบเคส</button>
+    </div>
+  </div>
+</header>
+
+<main class="gut">
+  <section class="paperwrap">
+    <div class="tools">
+      <div class="zoom"><button id="zOut" aria-label="ย่อ">−</button><button id="zFit">พอดีจอ</button><button id="zIn" aria-label="ขยาย">+</button></div>
+      <button class="tb smart" id="oSmart2"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.5 4 4 1.5-4 1.5L8 12.5 6.5 8.5l-4-1.5 4-1.5z" fill="currentColor"/></svg>จัดอัตโนมัติ</button>
+      <span class="sp"></span>
+      <button class="tb pri" id="exPng"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M3 13h10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>PNG</button>
+      <button class="tb pri" id="exPdf"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M3 13h10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>PDF</button>
+    </div>
+    <div class="paper" id="paper"></div>
+    <div class="note">แตะสัญลักษณ์ในภาพเพื่อแก้ไขคนนั้น</div>
+  </section>
+
+  <section class="side">
+    <nav class="tabs" id="tabs">
+      <button data-tab="people" class="on"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="2" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13" cy="5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 8v3h8.5V8M8.8 11v3" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>สมาชิก</button>
+      <button data-tab="meta"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2h7l3 3v11H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 9h5M6.5 12h5" stroke="currentColor" stroke-width="1.6"/></svg>ข้อมูลกำกับ</button>
+      <button data-tab="style"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" stroke-width="1.6"/><circle cx="7" cy="5" r="1.8" fill="var(--panel)" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9" r="1.8" fill="var(--panel)" stroke="currentColor" stroke-width="1.6"/><circle cx="5.5" cy="13" r="1.8" fill="var(--panel)" stroke="currentColor" stroke-width="1.6"/></svg>ปรับแต่ง</button>
+      <button data-tab="ana"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11.2 11.2L16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>วิเคราะห์</button>
+      <button data-tab="ref"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3h5a2 2 0 0 1 2 2v10a2 2 0 0 0-2-2H3zM15 3h-5M15 3v10h-5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>อ้างอิง</button>
+      <button data-tab="backup"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 11v4h12v-4M9 2v9M5.5 7.5 9 11l3.5-3.5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>สำรอง</button>
+    </nav>
+
+    <div data-panel="people">
+      <div class="card">
+        <h2>สมาชิกในครอบครัว</h2>
+        <div class="people" id="people"></div>
+      </div>
+      <div class="card" id="editor" style="margin-top:12px"></div>
+    </div>
+
+    <div data-panel="meta" hidden>
+      <div class="card">
+        <h2>ข้อมูลกำกับ</h2>
+        <div class="row">
+          <label class="f">ผู้บันทึก<input type="text" id="mRec" placeholder="เช่น นพ. ก."></label>
+          <label class="f">สถานที่<input type="text" id="mPlace" placeholder="เช่น OPD FM, เยี่ยมบ้าน"></label>
+          <label class="f">วันที่<input type="date" id="mMade"></label>
+        </div>
+        <label class="f" style="margin-top:10px">หมายเหตุอื่นๆ<textarea id="mNote" placeholder="พิมพ์เพิ่มได้ตามต้องการ"></textarea></label>
+        <div class="preview" id="mPrev"></div>
+        <p class="muted" style="margin:8px 0 0">แสดงที่มุมขวาล่างของภาพ ช่องที่ว่างจะไม่แสดง</p>
+      </div>
+    </div>
+
+    <div data-panel="style" hidden>
+      <div class="card" style="margin-bottom:12px">
+        <h2>ธีมแอป</h2>
+        <div class="skins" id="skins">
+          <button data-skin=""><i><b style="background:#00463c"></b><b style="background:#e6f5c8"></b><b style="background:#e0533d"></b></i>คลินิก</button>
+          <button data-skin="earth"><i><b style="background:#5b3f2a"></b><b style="background:#eadcc2"></b><b style="background:#8a9a5b"></b></i>Earth</button>
+          <button data-skin="spider"><i><b style="background:#b5121b"></b><b style="background:#1d4fb8"></b><b style="background:#d8e4ff"></b></i>Spider</button>
+          <button data-skin="bat"><i><b style="background:#15171b"></b><b style="background:#f5c518"></b><b style="background:#4a4f58"></b></i>Bat</button>
+          <button data-skin="poke"><i><b style="background:#ffcb05"></b><b style="background:#2a59b8"></b><b style="background:#e3350d"></b></i>Poké</button>
+        </div>
+        <p class="hint" style="margin:10px 0 0">ธีมเปลี่ยนสีของแอป หัวข้อ และกรอบคนในบ้าน ส่วนสัญลักษณ์ในผังยังเป็นสีดำตามมาตรฐาน</p>
+      </div>
+      <div class="card">
+        <h2>ปรับแต่งภาพ</h2>
+        <button class="tb smart" id="oSmart" style="width:100%;justify-content:center;min-height:48px;font-size:15px"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.5 4 4 1.5-4 1.5L8 12.5 6.5 8.5l-4-1.5 4-1.5z" fill="currentColor"/></svg>Smart fit: จัดขนาดทุกอย่างให้พอดีหน้า</button>
+        <h3>หน้ากระดาษ</h3>
+        <div class="row"><label class="f">ขนาด<select id="oPage"><option value="A4">A4 (297 × 210 มม.)</option><option value="A3">A3 (420 × 297 มม.)</option><option value="A5">A5 (210 × 148 มม.)</option><option value="Letter">Letter (279 × 216 มม.)</option><option value="custom">กำหนดเอง</option></select></label></div>
+        <div class="seg" id="oOrient" style="margin-top:10px"><button data-v="land">แนวนอน</button><button data-v="port">แนวตั้ง</button></div>
+        <div class="row" id="oCustom" style="margin-top:10px"><label class="f">กว้าง (มม.)<input type="number" inputmode="numeric" id="oCw" min="50" max="1200"></label><label class="f">สูง (มม.)<input type="number" inputmode="numeric" id="oCh" min="50" max="1200"></label></div>
+        <h3>ตัวอักษรและระยะ</h3>
+        <label class="f">ฟอนต์<select id="oFont"></select></label>
+        <div class="sl"><label for="oFs">ขนาดตัวอักษร</label><input type="range" id="oFs" min="70" max="260" step="5"><output id="oFsV"></output></div>
+        <div class="sl"><label for="oSym">ขนาดสัญลักษณ์</label><input type="range" id="oSym" min="24" max="120" step="2"><output id="oSymV"></output></div>
+        <div class="sl"><label for="oGap">ระยะห่างระหว่างคน</label><input type="range" id="oGap" min="60" max="200" step="5"><output id="oGapV"></output></div>
+        <div class="sl"><label for="oVg">ระยะห่างระหว่างรุ่น</label><input type="range" id="oVg" min="100" max="200" step="5"><output id="oVgV"></output></div>
+        <div class="sl"><label for="oPad">ระยะกรอบบ้านเดียวกัน</label><input type="range" id="oPad" min="4" max="44" step="2"><output id="oPadV"></output></div>
+        <h3>สีเส้นความสัมพันธ์</h3>
+        <div class="cols" id="colRel"></div>
+        <h3>สีตัวอักษร</h3>
+        <div class="cols" id="colTxt"></div>
+        <button class="tb" id="colReset" style="margin-top:10px">คืนสีเริ่มต้น</button>
+        <label class="ck" style="margin-top:12px"><input type="checkbox" id="oLegend">แสดงคำอธิบายสัญลักษณ์ในภาพ</label>
+        <button class="tb" id="oReset" style="margin-top:10px">คืนค่าเริ่มต้น</button>
+      </div>
+    </div>
+
+    <div data-panel="ana" hidden>
+      <div class="card">
+        <h2>ข้อสังเกตจาก genogram</h2>
+        <p class="hint">วิเคราะห์อัตโนมัติจากข้อมูลที่กรอก (คำนวณในเครื่อง ไม่ส่งข้อมูลออก) ใช้ประกอบการประเมินครอบครัว ไม่ใช่การวินิจฉัย</p>
+        <div class="anakey"><span class="w">ควรใส่ใจ</span><span class="r">ควรประเมินด่วน</span><span class="q">ข้อมูลยังไม่ครบ</span></div>
+        <div id="ana" class="ana"></div>
+        <button class="tb" id="anaCopy" style="margin-top:14px">คัดลอกข้อสังเกตเป็นข้อความ</button>
+      </div>
+    </div>
+
+    <div data-panel="ref" hidden>
+      <div class="card refs">
+        <h2>หลักการเขียนที่แอปใช้</h2>
+        <ul>
+          <li>ชาย = สี่เหลี่ยม, หญิง = วงกลม, ไม่ระบุ/นอนไบนารี = ข้าวหลามตัด; ใส่อายุไว้ในสัญลักษณ์</li>
+          <li>เสียชีวิต = กากบาท (X) ทับสัญลักษณ์ อายุในสัญลักษณ์คืออายุตอนเสียชีวิต และเขียนสาเหตุใต้ชื่อ</li>
+          <li>ผู้ป่วย (index) = เส้นคู่รอบสัญลักษณ์ และลูกศรชี้</li>
+          <li>สามีอยู่ซ้าย ภรรยาอยู่ขวา; ลูกเรียงจากคนโตทางซ้ายไปคนเล็กทางขวา</li>
+          <li>เส้นสมรสลากลงจากสัญลักษณ์แล้วต่อกัน; แยกกันอยู่ = /, หย่า = //, อยู่ด้วยกันไม่จดทะเบียน = เส้นประ; เขียนปี m. (แต่ง), d. (หย่า), s. (แยก)</li>
+          <li>คนที่อยู่บ้านเดียวกันล้อมด้วยเส้นประ; ควรเขียนอย่างน้อย 3 รุ่น</li>
+          <li>ความสัมพันธ์: ใกล้ชิด = เส้นคู่, ใกล้ชิดมาก = เส้นสามเส้น, ห่างเหิน = เส้นจุด, ขัดแย้ง = ซิกแซก, ตัดขาด = เส้นมีขีดตัด</li>
+          <li>ตั้งครรภ์ = สามเหลี่ยม, แท้งเอง = สามเหลี่ยมทึบเล็ก, ยุติการตั้งครรภ์ = สามเหลี่ยมมีขีด, แฝด = เส้นแยกจากจุดเดียว (แฝดเหมือนมีขีดเชื่อม), บุตรบุญธรรม = เส้นประ</li>
+          <li>LGBTQ+: รูปนอก = เพศสภาพ, รูปใน = เพศกำเนิด; Gay/Lesbian = สามเหลี่ยมคว่ำในสัญลักษณ์, Bisexual = สามเหลี่ยมคว่ำเส้นประ</li>
+          <li>ระบุผู้บันทึก สถานที่ และวันที่ทำ/ปรับปรุง</li>
+        </ul>
+        <h2 style="margin-top:18px">เอกสารอ้างอิง</h2>
+        <ol>
+          <li>McGoldrick M, Gerson R, Petry S. <i>Genograms: Assessment and Treatment</i>. 4th ed. New York: W. W. Norton; 2020.</li>
+          <li>Bennett RL, French KS, Resta RG, Austin J. Practice resource-focused revision: Standardized pedigree nomenclature update centered on sex and gender inclusivity. <i>J Genet Couns</i>. 2022;31(6):1238-48. <a target="_blank" rel="noopener" href="https://www.pubmed.gov/36106433/">PubMed 36106433</a></li>
+          <li>Bennett RL, French KS, Resta RG, Doyle DL. Standardized human pedigree nomenclature: update and assessment of the recommendations of the National Society of Genetic Counselors. <i>J Genet Couns</i>. 2008;17(5):424-33.</li>
+          <li>ผังครอบครัว Family Genograms. ชมรมเวชศาสตร์ครอบครัว (thaifammed). <a target="_blank" rel="noopener" href="https://www.oocities.org/thaifammed/genograms.htm">oocities.org/thaifammed</a></li>
+          <li>แบบบันทึกการจัดทำแผนผังครอบครัว (Family tree), แผนผังนิเวศ และแผนผังเวลา. ศูนย์สุขภาพชุมชน (อ้างอิง นพ.สตางค์ ศุภผล). <a target="_blank" rel="noopener" href="https://sc.pcu.in.th/form/file/file-48.pdf">sc.pcu.in.th</a></li>
+          <li>Genogram symbols and meanings (LGBTQ+ symbols). EdrawMax. <a target="_blank" rel="noopener" href="https://edrawmax.wondershare.com/symbols/genogram-symbols.html">edrawmax.wondershare.com</a></li>
+          <li>Pedigree Tool. The Jackson Laboratory Clinical Education. <a target="_blank" rel="noopener" href="https://media.jax.org/m/95b7eceb1fc268c9/original/JAX-Clinical-Education-Pedigree-Tool.pdf">media.jax.org</a></li>
+        </ol>
+        <h2 style="margin-top:18px">อ้างอิงสำหรับการวิเคราะห์ครอบครัว</h2>
+        <ol start="8">
+          <li>Duvall EM. <i>Family Development</i>. Philadelphia: Lippincott; 1957.</li>
+          <li>McGoldrick M, Garcia Preto N, Carter B. <i>The Expanded Family Life Cycle: Individual, Family, and Social Perspectives</i>. 5th ed. Boston: Pearson; 2016.</li>
+          <li>Kerr ME, Bowen M. <i>Family Evaluation: An Approach Based on Bowen Theory</i>. New York: W. W. Norton; 1988.</li>
+          <li>McCubbin HI, Patterson JM. The family stress process: the Double ABCX model of adjustment and adaptation. <i>Marriage Fam Rev</i>. 1983;6(1-2):7-37.</li>
+          <li>Smilkstein G. The family APGAR: a proposal for a family function test and its use by physicians. <i>J Fam Pract</i>. 1978;6(6):1231-9.</li>
+          <li>Doherty WJ, Baird MA. Developmental levels in family-centered medical care. <i>Fam Med</i>. 1986;18(3):153-6.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div data-panel="backup" hidden>
+      <div class="card">
+        <h2>สำรองข้อมูล</h2>
+        <p class="muted" style="margin:0 0 12px">ทุกอย่างบันทึกอัตโนมัติในเครื่องนี้ ปิดแล้วเปิดใหม่ก็ทำต่อได้ ถ้าจะย้ายเครื่องหรือกันข้อมูลหาย ให้เก็บเป็นไฟล์ .json</p>
+        <div class="addrow" style="flex-wrap:wrap">
+          <button class="tb pri" id="exJson">บันทึกไฟล์ข้อมูล</button>
+          <label class="tb">นำเข้าไฟล์<input id="imJson" type="file" accept=".json,application/json" hidden></label>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const DX=['HT','DM','DLP','CKD','CAD','MI','Stroke','CA','Asthma','COPD','TB','HIV','Cirrhosis','Gout','Thyroid','Depression','Psychosis','Dementia','Epilepsy','Alcohol','Smoking','Substance'];
+const CAUSE=['MI','Stroke','CA','Sepsis','CKD','Accident','Suicide','Old age'];
+const UST={married:'แต่งงาน',cohab:'อยู่ด้วยกัน (ไม่จดทะเบียน)',sep:'แยกกันอยู่',div:'หย่า',wid:'คู่เสียชีวิต'};
+const BS={'':'ตรงกับเพศสภาพ (cisgender)',AFAB:'AFAB: กำเนิดเพศหญิง',AMAB:'AMAB: กำเนิดเพศชาย',UAAB:'UAAB: Intersex / ไม่ระบุตอนเกิด'};
+const OR={'':'ไม่ระบุ / ไม่ได้ถาม',het:'รักต่างเพศ (heterosexual)',same:'รักเพศเดียวกัน (gay / lesbian)',bi:'รักสองเพศ (bisexual)',pan:'รักได้ทุกเพศ (pansexual)',ace:'ไม่รู้สึกดึงดูดทางเพศ (asexual)',q:'ยังไม่แน่ใจ (questioning)',other:'อื่นๆ (queer)'};
+const ORS={bi:'Bi',pan:'Pan',ace:'Ace',q:'Questioning',other:'Queer'};
+function orLabel(p){if(p.orient==='same'){const g=(p.gi||p.sex);return g==='M'?'Gay':g==='F'?'Lesbian':'Same-gender'}return ORS[p.orient]||''}
+const KD={person:'บุคคล',preg:'กำลังตั้งครรภ์',sab:'แท้งเอง (SAB)',top:'ยุติการตั้งครรภ์ (TOP)',sb:'ตายคลอด (stillbirth)'};
+const RT={close:'ใกล้ชิด',fused:'ใกล้ชิดมาก/พึ่งพากันมาก',distant:'ห่างเหิน',conflict:'ขัดแย้ง',hostile:'รุนแรง/ทำร้าย',cutoff:'ตัดขาด'};
+const DCOL={close:'#1a8f5a',fused:'#1a8f5a',distant:'#7a8790',conflict:'#d6453d',hostile:'#a0141a',cutoff:'#2a2f2e',name:'#14201d',dx:'#c23a26',gender:'#7b3fc4',other:'#14201d'};
+const COL=()=>Object.assign({},DCOL,(st&&st.opts&&st.opts.colors)||{});
+let S=44,SP=120,GU=130,ROWH=200,FS=1,HW={},UD=32;
+const FONTS=['IBM Plex Sans Thai','Sarabun','Prompt','Noto Sans Thai','Kanit','Chakra Petch'];
+const DEFO={font:'IBM Plex Sans Thai',fs:100,sym:44,gap:100,vg:110,pad:14,page:'A4',orient:'land',cw:297,ch:210,legend:false};
+const PAGES={A4:[297,210],A3:[420,297],A5:[210,148],Letter:[279.4,215.9]};
+const O=()=>Object.assign({},DEFO,st.opts||{});
+let mctx=null;const tw=(t,size,w)=>{if(!mctx)mctx=document.createElement('canvas').getContext('2d');mctx.font=`${w||400} ${size}px "${O().font}", "IBM Plex Sans Thai", sans-serif`;return mctx.measureText(t).width};
+const $=id=>document.getElementById(id);
+const CV=(n,d)=>{try{return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||d}catch(e){return d}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function sample(){
+  const P=(id,name,sex,age,o={})=>Object.assign({id,name,sex,age,dead:false,deathAge:'',cause:'',dx:[],home:false,index:false,parents:null,adopted:false,gi:'',orient:'',kind:'person',twin:'',twinType:'dz'},o);
+  return {name:'ตัวอย่าง (สมมติ)',seq:30,
+   people:[P('p1','ปู่',"M",'',{dead:true,deathAge:70,cause:'Stroke',dx:['HT']}),P('p2','ย่า','F',84,{dx:['DM']}),
+   P('p3','ตา','M','',{dead:true,deathAge:61,cause:'CA liver'}),P('p4','ยาย','F',80,{dx:['Dementia']}),
+   P('p5','สมชาย','M',63,{dx:['HT','DLP'],parents:'u1'}),P('p6','มาลี','F',60,{dx:['DM','HT'],home:true,parents:'u2'}),
+   P('p7','สมศักดิ์','M',38,{index:true,home:true,dx:['DM','Alcohol'],parents:'u3'}),P('p8','สุดา','F',33,{dx:['Asthma'],parents:'u3',orient:'same',lgbt:true}),P('p13','แพร','M',34,{gi:'F',lgbt:true}),P('p14','','U',10,{kind:'sab',parents:'u3'}),
+   P('p9','อร','F',37),P('p10','วันดี','F',35,{home:true}),
+   P('p11','ต้น','M',14,{parents:'u4'}),P('p12','ฝน','F',6,{home:true,parents:'u5',twin:'p15',twinType:'mz'}),P('p15','ฟ้า','F',6,{home:true,parents:'u5',twin:'p12',twinType:'mz'})],
+   unions:[{id:'u1',a:'p1',b:'p2',status:'married'},{id:'u2',a:'p3',b:'p4',status:'married'},{id:'u3',a:'p5',b:'p6',status:'married'},{id:'u4',a:'p7',b:'p9',status:'div'},{id:'u5',a:'p7',b:'p10',status:'married'},{id:'u6',a:'p8',b:'p13',status:'cohab'}],
+   rels:[{id:'r1',a:'p7',b:'p5',type:'conflict'},{id:'r2',a:'p7',b:'p6',type:'close'},{id:'r3',a:'p7',b:'p9',type:'cutoff'},{id:'r4',a:'p6',b:'p8',type:'fused'}]};
+}
+const SP0=(id,name,sex,age,o={})=>Object.assign({id,name,sex,age,dead:false,deathAge:'',cause:'',dx:[],home:false,index:false,parents:null,adopted:false,gi:'',orient:'',lgbt:false,kind:'person',twin:'',twinType:'dz'},o);
+function sample2(){const P=SP0;
+  return {name:'ซับซ้อน 1: ยายเลี้ยงหลาน (สมมติ)',seq:60,meta:{made:today(),note:'ข้อมูลสมมติเพื่อฝึกเขียน genogram'},
+   people:[P('a1','ชื่น','M','',{dead:true,deathAge:50,cause:'Cirrhosis',dx:['Alcohol']}),P('a2','แก้ว','F','',{dead:true,deathAge:75,cause:'Stroke',dx:['HT']}),
+   P('a3','ยายบุญมี','F',68,{index:true,home:true,dx:['DM','HT','Depression'],parents:'v1'}),P('a4','ตาสมพร','M','',{dead:true,deathAge:52,cause:'MI',dx:['Alcohol','Smoking']}),
+   P('a5','ชาติ','M',46,{dx:['Alcohol','HT'],parents:'v2'}),P('a6','แดง','F',44),P('a7','นก','F',35),
+   P('a8','สมใจ','F','',{dead:true,deathAge:38,cause:'Suicide',dx:['Depression'],parents:'v2'}),P('a9','วิชัย','M',45),
+   P('a10','จันทร์','F',36,{parents:'v2',lgbt:true,orient:'same',dx:['Asthma']}),P('a11','ฝ้าย','F',37),
+   P('a12','ภูมิ','M',17,{home:true,parents:'v3',dx:['Smoking','Substance']}),P('a13','พลอย','F',14,{home:true,parents:'v3',dx:['Depression']}),P('a14','','U',12,{kind:'sab',parents:'v3'}),
+   P('a15','น้องเก่ง','M',3,{parents:'v4'}),P('a16','เมย์','F',12,{home:true,parents:'v5'})],
+   unions:[{id:'v1',a:'a1',b:'a2',status:'married'},{id:'v2',a:'a4',b:'a3',status:'wid',y1:'2520'},{id:'v3',a:'a5',b:'a6',status:'div',y1:'2550',y2:'2562'},{id:'v4',a:'a5',b:'a7',status:'cohab',y1:'2564'},{id:'v5',a:'a9',b:'a8',status:'married',y1:'2555'},{id:'v6',a:'a10',b:'a11',status:'cohab',y1:'2566'}],
+   rels:[{id:'w1',a:'a3',b:'a13',type:'fused'},{id:'w2',a:'a3',b:'a5',type:'conflict'},{id:'w3',a:'a5',b:'a6',type:'hostile'},{id:'w4',a:'a10',b:'a5',type:'cutoff'},{id:'w5',a:'a12',b:'a5',type:'distant'},{id:'w6',a:'a3',b:'a10',type:'close'},{id:'w7',a:'a12',b:'a3',type:'conflict'},{id:'w8',a:'a9',b:'a16',type:'distant'}]};
+}
+function sample3(){const P=SP0;
+  return {name:'ซับซ้อน 2: ลูกสาวผู้ดูแล (สมมติ)',seq:60,meta:{made:today(),note:'ข้อมูลสมมติเพื่อฝึกเขียน genogram'},
+   people:[P('b1','ปู่','M','',{dead:true,deathAge:58,cause:'MI',dx:['HT','Smoking']}),P('b2','ย่า','F',92,{dx:['Dementia','HT']}),
+   P('b3','ตา','M','',{dead:true,deathAge:80,cause:'Old age'}),P('b4','ยาย','F','',{dead:true,deathAge:55,cause:'CA ovary'}),
+   P('b5','สุรชัย','M',74,{home:true,dx:['Stroke','HT','DM'],parents:'x1'}),P('b6','ประไพ','F','',{dead:true,deathAge:49,cause:'CA breast',parents:'x2'}),
+   P('b7','สุนีย์','F',62,{home:true,dx:['HT']}),P('b8','สามีเก่าสุนีย์','M',65),P('b9','บอย','M',35,{parents:'x5',dx:['Substance']}),
+   P('b10','เอก','M',48,{dx:['CAD','DLP','Smoking'],parents:'x3'}),P('b11','นิด','F',45,{index:true,home:true,dx:['HT','Depression'],parents:'x3'}),P('b12','ก้อย','F','',{dead:true,deathAge:41,cause:'CA breast',parents:'x3'}),
+   P('b13','ต่อ','M',47,{home:true,dx:['DM','Alcohol','HT']}),
+   P('b14','ข้าว','M',20,{parents:'x6',lgbt:true,gi:'N',dx:['Depression']}),P('b15','ต้นกล้า','M',16,{home:true,parents:'x6',twin:'b16',twinType:'dz',dx:['Asthma']}),P('b16','ใบเตย','F',16,{home:true,parents:'x6',twin:'b15',twinType:'dz'}),P('b17','','U',10,{kind:'top',parents:'x6'})],
+   unions:[{id:'x1',a:'b1',b:'b2',status:'married'},{id:'x2',a:'b3',b:'b4',status:'married'},{id:'x3',a:'b5',b:'b6',status:'wid',y1:'2518'},{id:'x4',a:'b5',b:'b7',status:'married',y1:'2546'},{id:'x5',a:'b8',b:'b7',status:'div',y1:'2530',y2:'2540'},{id:'x6',a:'b13',b:'b11',status:'married',y1:'2547'}],
+   rels:[{id:'y1',a:'b11',b:'b13',type:'conflict'},{id:'y2',a:'b11',b:'b5',type:'fused'},{id:'y3',a:'b11',b:'b7',type:'conflict'},{id:'y4',a:'b10',b:'b5',type:'cutoff'},{id:'y5',a:'b14',b:'b13',type:'hostile'},{id:'y6',a:'b11',b:'b14',type:'close'},{id:'y7',a:'b11',b:'b12',type:'close'},{id:'y8',a:'b9',b:'b7',type:'distant'}]};
+}
+function blank(){return {name:'เคสใหม่',seq:2,people:[{id:'p1',name:'ผู้ป่วย',sex:'U',age:'',dead:false,deathAge:'',cause:'',dx:[],home:true,index:true,parents:null,adopted:false,gi:'',orient:'',kind:'person',twin:'',twinType:'dz'}],unions:[],rels:[]}}
+
+let store={cases:{},current:null},st,sel=null,zoom=null,confirmDel=null;
+try{const j=JSON.parse(localStorage.getItem('genogram.v1')||'null');if(j&&j.cases&&Object.keys(j.cases).length)store=j}catch(e){}
+if(!store.current||!store.cases[store.current]){const k='c'+Date.now();store.cases[k]=sample();store.current=k}
+Object.values(store.cases).forEach(migrate);st=store.cases[store.current];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const M=()=>{if(!st.meta)st.meta={made:today()};return st.meta};
+const thDate=v=>{if(!v)return '';const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('th-TH',{year:'numeric',month:'short',day:'numeric'})};
+let metaEdit=false;
+function save(){try{localStorage.setItem('genogram.v1',JSON.stringify(store))}catch(e){}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+const byId=id=>st.people.find(p=>p.id===id);
+const nid=pre=>pre+(++st.seq);
+const unionsOf=id=>st.unions.filter(u=>u.a===id||u.b===id);
+const partnerIn=(u,id)=>u.a===id?u.b:u.a;
+const kidsOf=uid=>st.people.filter(p=>p.parents===uid);
+const nm=p=>p?(p.name||'(ไม่ระบุชื่อ)'):'?';
+function newPerson(o){const p=Object.assign({id:nid('p'),name:'',sex:'U',age:'',dead:false,deathAge:'',cause:'',dx:[],home:false,index:false,parents:null,adopted:false,gi:'',orient:'',kind:'person',twin:'',twinType:'dz'},o);st.people.push(p);return p}
+function cleanUnions(){st.unions=st.unions.filter(u=>{if(!u.a&&!u.b){st.people.forEach(p=>{if(p.parents===u.id)p.parents=null});return false}return true})}
+
+/* ---------- layout ---------- */
+function layout(){
+  const P=st.people,gen={};
+  const nb=p=>{const r=[];if(p.parents){const u=st.unions.find(x=>x.id===p.parents);if(u){[u.a,u.b].forEach(q=>q&&r.push([q,-1]));kidsOf(u.id).forEach(k=>r.push([k.id,0]))}}
+    unionsOf(p.id).forEach(u=>{const q=partnerIn(u,p.id);if(q)r.push([q,0]);kidsOf(u.id).forEach(k=>r.push([k.id,1]))});return r};
+  const start=[...P].sort((a,b)=>(b.index?1:0)-(a.index?1:0));
+  for(const s of start){if(s.id in gen)continue;gen[s.id]=0;const q=[s.id];while(q.length){const id=q.shift();for(const [o,d] of nb(byId(id))){if(!(o in gen)&&byId(o)){gen[o]=gen[id]+d;q.push(o)}}}}
+  const mn=Math.min(0,...Object.values(gen));for(const k in gen)gen[k]-=mn;
+  const G=Math.max(0,...Object.values(gen));const rows=[];for(let g=0;g<=G;g++)rows.push(P.filter(p=>gen[p.id]===g).map(p=>p.id));
+  const rank={};const setRank=()=>rows.forEach(r=>r.forEach((id,i)=>rank[id]=i));setRank();
+  const unitsOfRow=g=>{const par={};const f=x=>par[x]===x?x:(par[x]=f(par[x]));rows[g].forEach(id=>par[id]=id);
+    st.unions.forEach(u=>{if(u.a&&u.b&&gen[u.a]===g&&gen[u.b]===g)par[f(u.a)]=f(u.b)});const m=new Map();rows[g].forEach(id=>{const r=f(id);if(!m.has(r))m.set(r,[]);m.get(r).push(id)});return [...m.values()]};
+  const sibIdx=id=>{const p=byId(id);if(!p.parents)return 0;const k=kidsOf(p.parents).slice().sort((a,b)=>(+b.age||0)-(+a.age||0));return k.findIndex(x=>x.id===id)};
+  const upKey=(id,g)=>{const p=byId(id);if(!p.parents||g===0)return null;const u=st.unions.find(x=>x.id===p.parents);if(!u)return null;const ps=[u.a,u.b].filter(q=>q&&gen[q]===g-1);if(!ps.length)return null;return ps.reduce((s,q)=>s+rank[q],0)/ps.length+sibIdx(id)*.001};
+  const dnKey=(id,g)=>{const ks=[];unionsOf(id).forEach(u=>kidsOf(u.id).forEach(k=>{if(gen[k.id]===g+1)ks.push(rank[k.id])}));return ks.length?ks.reduce((a,b)=>a+b,0)/ks.length:null};
+  const orderUnit=(m,g)=>{if(m.length===1)return m;if(m.length===2){const ka=upKey(m[0],g),kb=upKey(m[1],g);if(ka!=null&&kb!=null)return ka<=kb?m:[m[1],m[0]];const A=byId(m[0]);return A.sex==='F'?[m[1],m[0]]:m}
+    {const adj={};m.forEach(id=>adj[id]=[]);let ne=0;st.unions.forEach(u=>{if(u.a&&u.b&&adj[u.a]&&adj[u.b]&&!adj[u.a].includes(u.b)){adj[u.a].push(u.b);adj[u.b].push(u.a);ne++}});
+     const ends=m.filter(id=>adj[id].length===1);
+     if(ne===m.length-1&&m.every(id=>adj[id].length<=2)&&ends.length===2){const path=[ends[0]];while(path.length<m.length){const c=path[path.length-1];const nx=adj[c].find(q=>!path.includes(q));if(!nx)break;path.push(nx)}
+       if(path.length===m.length){const ks=path.map((id,i)=>[i,upKey(id,g)]).filter(x=>x[1]!=null);let c=0;if(ks.length>=2){const mi=ks.reduce((s,x)=>s+x[0],0)/ks.length;c=ks.reduce((s,x)=>s+(x[0]-mi)*x[1],0)}
+         if(!c&&byId(path[0]).sex==='F'&&byId(path[path.length-1]).sex==='M')c=-1;
+         return c<0?path.reverse():path}}}
+    const hub=m.slice().sort((a,b)=>unionsOf(b).length-unionsOf(a).length)[0];const others=unionsOf(hub).map(u=>partnerIn(u,hub)).filter(q=>m.includes(q));const rest=m.filter(x=>x!==hub&&!others.includes(x));return [...rest,others[0],hub,...others.slice(1)].filter(Boolean)};
+  const sweep=(g,keyf)=>{const us=unitsOfRow(g);let last=-1e9;const keyed=us.map((m,i)=>{const ks=m.map(id=>keyf(id,g)).filter(k=>k!=null);let k=ks.length?ks.reduce((a,b)=>a+b,0)/ks.length:last+1e-6;last=k;return {m:orderUnit(m,g),k,i}});
+    keyed.sort((a,b)=>a.k-b.k||a.i-b.i);rows[g]=keyed.flatMap(x=>x.m);setRank()};
+  for(let it=0;it<3;it++){for(let g=1;g<=G;g++)sweep(g,upKey);for(let g=G-1;g>=0;g--)sweep(g,dnKey)}
+  for(let g=1;g<=G;g++)sweep(g,upKey);
+  if(rows[0])sweep(0,()=>null);
+  // coordinates
+  const x={};const unitOf={};rows.forEach((r,g)=>unitsOfRow(g).forEach((m,i)=>m.forEach(id=>unitOf[id]=g+':'+i)));
+  const gp2=(a,b)=>Math.max(unitOf[a]===unitOf[b]?SP:GU,(HW[a]||0)+(HW[b]||0)+20);
+  const gaps=r=>r.slice(1).map((id,i)=>gp2(id,r[i]));
+  rows.forEach(r=>{let c=0;r.forEach((id,i)=>{if(i)c+=gp2(id,r[i-1]);x[id]=c})});
+  const fit=(d,gp)=>{const o=[0];for(let i=1;i<d.length;i++)o[i]=o[i-1]+gp[i-1];const bl=[];d.forEach((v,i)=>{bl.push({s:v-o[i],c:1});while(bl.length>1&&bl[bl.length-2].s/bl[bl.length-2].c>bl[bl.length-1].s/bl[bl.length-1].c){const b=bl.pop();bl[bl.length-1].s+=b.s;bl[bl.length-1].c+=b.c}});const out=[];bl.forEach(b=>{for(let j=0;j<b.c;j++)out.push(b.s/b.c)});return out.map((v,i)=>v+o[i])};
+  const want=(id,g)=>{const p=byId(id),t=[];
+    if(p.parents){const u=st.unions.find(z=>z.id===p.parents);if(u){const ps=[u.a,u.b].filter(q=>q&&gen[q]===g-1);if(ps.length){const c=ps.length===2?(x[ps[0]]+x[ps[1]])/2:x[ps[0]]+(u.a&&u.b?0:SP/2);const sib=rows[g].filter(q=>byId(q).parents===u.id);const k=sib.indexOf(id);t.push(c+(k-(sib.length-1)/2)*GU)}}}
+    unionsOf(id).forEach(u=>{const q=partnerIn(u,id);const ks=kidsOf(u.id).filter(k=>gen[k.id]===g+1);
+      if(q&&gen[q]===g){t.push(x[q]+(x[id]<x[q]?-SP:SP)*.999);if(ks.length){const km=ks.reduce((s,k)=>s+x[k.id],0)/ks.length;t.push(km+(x[id]-x[q])/2)}}
+      else if(ks.length){const km=ks.reduce((s,k)=>s+x[k.id],0)/ks.length;t.push(km-SP/2)}});
+    return t.length?t.reduce((a,b)=>a+b,0)/t.length:x[id]};
+  for(let it=0;it<80;it++){const order=it%2?[...rows.keys()].reverse():[...rows.keys()];order.forEach(g=>{const r=rows[g];if(!r.length)return;const v=fit(r.map(id=>want(id,g)),gaps(r));r.forEach((id,i)=>x[id]=v[i])})}
+  const mx=Math.min(...Object.values(x));for(const k in x)x[k]-=mx;
+  return {gen,rows,x};
+}
+
+/* ---------- drawing ---------- */
+const shp=p=>p.gi||p.sex;
+function sym(p,cx,cy,s,opt={}){const h=s/2,fill=opt.fill||'#fff',sw=opt.sw||2;const sx=shp(p);
+  if(sx==='M')return `<rect x="${cx-h}" y="${cy-h}" width="${s}" height="${s}" fill="${fill}" stroke="#14201d" stroke-width="${sw}"/>`;
+  if(sx==='F')return `<circle cx="${cx}" cy="${cy}" r="${h}" fill="${fill}" stroke="#14201d" stroke-width="${sw}"/>`;
+  return `<path d="M${cx} ${cy-h-3}L${cx+h+3} ${cy}L${cx} ${cy+h+3}L${cx-h-3} ${cy}Z" fill="${fill}" stroke="#14201d" stroke-width="${sw}"/>`}
+const isP=p=>!p.kind||p.kind==='person';
+function topOf(p){if(p.kind==='preg')return S*.42;if(p.kind==='sab'||p.kind==='top')return S*.28;if(p.kind==='sb')return S*.38+(shp(p)==='M'||shp(p)==='F'?0:3);return S/2+(shp(p)==='M'||shp(p)==='F'?0:3)}
+function kindSym(p,cx,cy){const k=p.kind;
+  if(k==='preg'){const h=S*.42;return `<path d="M${cx} ${cy-h}L${cx+h*1.1} ${cy+h*.75}L${cx-h*1.1} ${cy+h*.75}Z" fill="#fff" stroke="#14201d" stroke-width="2.2"/><text x="${cx}" y="${cy+h*.55}" font-size="13" font-weight="700" text-anchor="middle" fill="#14201d">P</text>`}
+  if(k==='sab'||k==='top'){const h=S*.28;let g=`<path d="M${cx} ${cy-h}L${cx+h*1.15} ${cy+h}L${cx-h*1.15} ${cy+h}Z" fill="${k==='sab'?'#14201d':'#fff'}" stroke="#14201d" stroke-width="2"/>`;if(k==='top')g+=`<line x1="${cx-h*1.6}" y1="${cy+h*1.5}" x2="${cx+h*1.6}" y2="${cy-h*1.4}" stroke="#14201d" stroke-width="2"/>`;return g}
+  if(k==='sb'){const s=S*.76,h=s/2;return sym(p,cx,cy,s,{sw:2.2})+`<path d="M${cx-h-4} ${cy-h-4}L${cx+h+4} ${cy+h+4}M${cx+h+4} ${cy-h-4}L${cx-h-4} ${cy+h+4}" stroke="#14201d" stroke-width="2.2"/>`}
+  return ''}
+const lgOpen=p=>!!(p.lgbt||p.gi||p.orient);
+const kLab=p=>({preg:'ตั้งครรภ์',sab:'แท้งเอง',top:'ยุติการตั้งครรภ์',sb:'ตายคลอด'}[p.kind]||'')+(p.age!==''&&p.age!=null?' '+p.age+' สัปดาห์':'');
+function genderLine(p){if(!isP(p))return '';const t=[];const b={M:'AMAB',F:'AFAB'}[p.sex]||'';
+  if(p.gi&&p.gi!==p.sex)t.push((p.gi==='F'?'Trans woman':p.gi==='M'?'Trans man':'Non-binary'));
+  if(orLabel(p))t.push(orLabel(p));return t.join(' · ')}
+const ORT={same:'solid',bi:'dot'};
+function transInner(p){if(!isP(p)||!p.gi||p.gi===p.sex)return null;return p.sex==='M'||p.sex==='F'?p.sex:null}
+const lgbt=p=>isP(p)&&(orLabel(p)||(p.gi&&p.gi!==p.sex));
+function migrate(c){(c.people||[]).forEach(p=>{if(p.orient==='gay'||p.orient==='lesbian')p.orient='same';if(p.orient==='queer')p.orient='other';if(p.birthSex===undefined&&p.gi!==undefined)return;const b=p.birthSex;if(p.gi===undefined)p.gi='';
+  if(b==='AMAB'||b==='AFAB'){const bs=b==='AMAB'?'M':'F';if(p.sex!==bs){p.gi=p.sex;p.sex=bs}}else if(p.sex==='N'){p.gi='N';p.sex='U'}delete p.birthSex});return c}
+function wrapDx(arr,max=16){const out=[];let line='';arr.forEach(d=>{const t=line?line+', '+d:d;if(t.length>max&&line){out.push(line);line=d}else line=t});if(line)out.push(line);return out.slice(0,3)}
+function cpts(a,c1,c2,b,n=56){const r=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;r.push([u*u*u*a[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*b[0],u*u*u*a[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*b[1]])}return r}
+function qpts(a,c,b,n=48){const r=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;r.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]])}return r}
+function offs(pts,d){return pts.map((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return [p[0]-dy/L*d,p[1]+dx/L*d]})}
+const pl=(pts,c,w,extra='')=>`<polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${extra}/>`;
+function zig(pts,amp=6,step=8){let L=0;const acc=[0];for(let i=1;i<pts.length;i++){L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);acc.push(L)}const out=[];let j=0,k=0;for(let s=0;s<=L;s+=step){while(j<pts.length-2&&acc[j+1]<s)j++;const t=(s-acc[j])/((acc[j+1]-acc[j])||1);const p=[pts[j][0]+(pts[j+1][0]-pts[j][0])*t,pts[j][1]+(pts[j+1][1]-pts[j][1])*t];const dx=pts[j+1][0]-pts[j][0],dy=pts[j+1][1]-pts[j][1],D=Math.hypot(dx,dy)||1;const sg=(k++%2?1:-1)*(s<step||s+step>L?0:amp);out.push([p[0]-dy/D*sg,p[1]+dx/D*sg])}return out}
+function relSvg(type,pts){const c=COL()[type],k=Math.max(1,S/44);
+  if(type==='close')return pl(offs(pts,4.5*k),c,1.7)+pl(offs(pts,-4.5*k),c,1.7);
+  if(type==='fused')return pl(offs(pts,7*k),c,1.5)+pl(pts,c,1.5)+pl(offs(pts,-7*k),c,1.5);
+  if(type==='distant')return pl(pts,c,2,'stroke-dasharray="2 6" stroke-linecap="round"');
+  if(type==='conflict')return pl(zig(pts),c,2);
+  if(type==='hostile')return pl(zig(pts,7),c,2)+pl(offs(pts,5*k),c,1.4)+pl(offs(pts,-5*k),c,1.4);
+  if(type==='cutoff'){const m=Math.floor(pts.length/2),a=pts[m-3],b=pts[m+3],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;const bar=o=>{const cx=pts[m][0]+dx/L*o,cy=pts[m][1]+dy/L*o;return `<line x1="${cx-dy/L*9}" y1="${cy+dx/L*9}" x2="${cx+dy/L*9}" y2="${cy-dx/L*9}" stroke="${c}" stroke-width="2.4"/>`};return pl(pts,c,2)+bar(-4)+bar(4)}
+  return ''}
+function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of pts.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+
+let lastSvg='',lastW=0,lastH=0;
+function build(o){
+  S=o.sym;FS=o.fs/100;const gp=o.gap/100;SP=Math.round(Math.max(S+60,104*FS)*gp);GU=SP+12;ROWH=Math.round(S+140*FS+20);const PAD=o.pad;const bottoms={},tops={},ulab=[];
+  HW={};let mxL=0;st.people.forEach(p=>{if(!isP(p)){HW[p.id]=Math.max(tw(kLab(p),12*FS,700),p.name?tw(p.name.slice(0,16),11.5*FS):0)/2;return}
+    const ag=p.dead?p.deathAge:p.age;const n0=nm(p),n=(n0.length>14?n0.slice(0,13)+'…':n0)+(ag!==''&&ag!=null?', '+ag:'');const ls=[[n,13,700]];const gl=genderLine(p);if(gl)ls.push([gl,11.5,500]);
+    if(p.dead&&p.cause)ls.push(['เสียชีวิต: '+p.cause,11.5]);wrapDx(p.dx).forEach(l=>ls.push([l,11.5,500]));HW[p.id]=Math.max(S/2+6,...ls.map(([t,z,w])=>tw(t,z*FS,w)/2));mxL=Math.max(mxL,ls.length-1)});
+  UD=Math.round(S*.5+10);ROWH=Math.round((S+48+UD+16*FS+15*FS*mxL)*(o.vg||110)/100);
+  const L=layout(),{gen,x}=L;const PADX=90;let TOP=110;
+  const Y=id=>TOP+gen[id]*ROWH;const X=id=>PADX+x[id];
+  const xs=st.people.map(p=>X(p.id));const W=Math.max(240,Math.max(...xs,0)+PADX+60);
+  const G=Math.max(0,...Object.values(gen));
+  const m=M(),hl=[];const wrapT=(t,z,maxW)=>{const out=[];String(t).split('\n').forEach(par=>{let cur='';for(const w of par.split(/(\s+)/)){if(cur&&tw(cur+w,z)>maxW){out.push(cur.trim());cur=w.trimStart()}else cur+=w}out.push(cur.trim())});return out.filter((l,i,a)=>l||i<a.length-1)};
+  TOP=Math.round(S/2+80);
+  let back='',lines='',nodes='',hh='';const halfW={};
+  // unions & children
+  st.unions.forEach(u=>{const ps=[u.a,u.b].filter(q=>q&&byId(q));const kids=kidsOf(u.id);
+    let mx,my;
+    if(ps.length===2){const [l,r]=X(ps[0])<X(ps[1])?ps:[ps[1],ps[0]];const yU=Math.max(Y(l),Y(r))+S/2+UD;const x1=X(l),x2=X(r);
+      const dash=u.status==='cohab'?' stroke-dasharray="7 5"':'';
+      lines+=`<path d="M${x1} ${Y(l)+S/2}V${yU}H${x2}V${Y(r)+S/2}" fill="none" stroke="#14201d" stroke-width="2"${dash}/>`;
+      mx=(x1+x2)/2;my=yU;const sx=kids.length?mx+18:mx;
+      if(u.status==='div'||u.status==='sep'){[-5,5].slice(u.status==='sep'?1:0).forEach(o=>{lines+=`<line x1="${sx+o-6}" y1="${yU+9}" x2="${sx+o+6}" y2="${yU-9}" stroke="#14201d" stroke-width="2"/>`})}
+      const yl=[u.y1?(u.status==='cohab'?'lt. ':'m. ')+u.y1:'',(u.status==='div'||u.status==='sep')&&u.y2?(u.status==='div'?'d. ':'s. ')+u.y2:'',u.status==='wid'?'หม้าย':''].filter(Boolean);
+      const sl=u.status==='div'||u.status==='sep',lfs=11*FS,tx=sl?sx-12:mx;
+      yl.forEach((t,i)=>{const yy=yU-6-(yl.length-1-i)*lfs*1.15,ww=tw(t,lfs);ulab.push({x0:sl?tx-ww-3:tx-ww/2-3,x1:sl?tx+3:tx+ww/2+3,y0:yy-lfs,y1:yy+3});lines+=`<text x="${tx}" y="${yU-6-(yl.length-1-i)*lfs*1.15}" font-size="${lfs.toFixed(1)}" text-anchor="${sl?'end':'middle'}" fill="#3d4b47" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(t)}</text>`});
+    }else if(ps.length===1){const q=ps[0];if(!kids.length)return;mx=X(q)+SP/2;my=Y(q);lines+=`<line x1="${X(q)+S/2}" y1="${my}" x2="${mx}" y2="${my}" stroke="#14201d" stroke-width="2"/>`}
+    else return;
+    if(!kids.length)return;
+    const kg=Math.min(...kids.map(k=>Y(k.id)));const bar=kg-S/2-24;
+    const kx=kids.map(k=>{const tw=k.twin&&kids.find(z=>z.id===k.twin&&z.id!==k.id);return tw?(X(k.id)+X(tw.id))/2:X(k.id)});const lo=Math.min(mx,...kx),hi=Math.max(mx,...kx);
+    lines+=`<path d="M${mx} ${my}V${bar}M${lo} ${bar}H${hi}" fill="none" stroke="#14201d" stroke-width="2"/>`;
+    const done=new Set();
+    kids.forEach(k=>{if(done.has(k.id))return;const tw=k.twin&&kids.find(z=>z.id===k.twin&&z.id!==k.id);
+      if(tw){done.add(k.id);done.add(tw.id);const ax=(X(k.id)+X(tw.id))/2;const e1=[X(k.id),Y(k.id)-topOf(k)],e2=[X(tw.id),Y(tw.id)-topOf(tw)];
+        lines+=`<path d="M${e1[0]} ${e1[1]}L${ax} ${bar}L${e2[0]} ${e2[1]}" fill="none" stroke="#14201d" stroke-width="2"/>`;
+        if(k.twinType==='mz'){const t=.45;lines+=`<line x1="${ax+(e1[0]-ax)*t}" y1="${bar+(e1[1]-bar)*t}" x2="${ax+(e2[0]-ax)*t}" y2="${bar+(e2[1]-bar)*t}" stroke="#14201d" stroke-width="2"/>`}return}
+      lines+=`<line x1="${X(k.id)}" y1="${bar}" x2="${X(k.id)}" y2="${Y(k.id)-topOf(k)}" stroke="#14201d" stroke-width="2"${k.adopted?' stroke-dasharray="5 4"':''}/>`})});
+  // people
+  st.people.forEach(p=>{const cx=X(p.id),cy=Y(p.id);const on=p.id===sel;let g='';
+    if(on)g+=`<rect x="${cx-40}" y="${cy-40}" width="80" height="80" rx="14" fill="${CV('--lime','#e6f5c8')}" opacity=".55"/>`;
+    if(!isP(p)){g+=kindSym(p,cx,cy);const lab=esc(kLab(p));
+      g+=`<text x="${cx}" y="${cy+S/2+8+14*FS}" font-size="12" font-weight="700" text-anchor="middle" fill="${COL().name}">${lab}</text>`;tops[p.id]=cy+S/2+8+3*FS;bottoms[p.id]=cy+S/2+8+14*FS;halfW[p.id]=tw(lab,12*FS,700)/2;if(p.name){g+=`<text x="${cx}" y="${cy+S/2+8+29*FS}" font-size="11.5" text-anchor="middle" fill="#14201d">${esc(p.name.slice(0,16))}</text>`;bottoms[p.id]+=15*FS;halfW[p.id]=Math.max(halfW[p.id],tw(p.name.slice(0,16),11.5*FS)/2)}
+      nodes+=`<g data-id="${esc(p.id)}" style="cursor:pointer">${g}</g>`;return}
+    if(p.index)g+=sym(p,cx,cy,S+12,{sw:1.6})+`<path d="M${cx-S/2-30} ${cy+S/2+24}L${cx-S/2-6} ${cy+S/2}" stroke="#14201d" stroke-width="2"/><path d="M${cx-S/2-4} ${cy+S/2-2}l-11 2l9 9z" fill="#14201d"/>`;
+    g+=sym(p,cx,cy,S,{fill:'#fff',sw:2.2});
+    const inner=transInner(p),tri=ORT[p.orient];let hasIn=false;
+    if(inner){hasIn=true;g+=sym({sex:inner},cx,cy,S*.5,{sw:1.8})}
+    if(tri){hasIn=true;const h=S*(inner?.36:.3);g+=`<path d="M${cx-h} ${cy-h*.7}H${cx+h}L${cx} ${cy+h}Z" fill="none" stroke="#14201d" stroke-width="1.8"${tri==='dot'?' stroke-dasharray="2.5 3"':''}/>`}
+    const ag=p.dead?p.deathAge:p.age;
+    if(p.dead){g+=`<path d="M${cx-S/2-5} ${cy-S/2-5}L${cx+S/2+5} ${cy+S/2+5}M${cx+S/2+5} ${cy-S/2-5}L${cx-S/2-5} ${cy+S/2+5}" stroke="#14201d" stroke-width="2.4"/>`;if(!hasIn&&ag!==''&&ag!=null){const bw=tw(String(ag),15*FS,700)+8*FS;g+=`<rect x="${cx-bw/2}" y="${cy-10*FS}" width="${bw}" height="${20*FS}" rx="${4*FS}" fill="#fff"/>`}}
+    if(!hasIn&&ag!==''&&ag!=null)g+=`<text x="${cx}" y="${cy+5}" font-size="15" font-weight="700" text-anchor="middle" fill="#14201d">${esc(ag)}</text>`;
+    let ty=cy+S/2+(unionsOf(p.id).some(u=>u.a&&u.b)?UD:10)+4+16*FS;const name0=nm(p),name=name0.length>14?name0.slice(0,13)+'…':name0;tops[p.id]=ty-12*FS;g+=`<text x="${cx}" y="${ty}" font-size="13" font-weight="700" text-anchor="middle" fill="${COL().name}">${esc(name)}${hasIn&&ag!==''&&ag!=null&&!p.dead?', '+esc(ag):''}</text>`;
+    const lw=[[name+(hasIn&&ag!==''&&ag!=null&&!p.dead?', '+ag:''),13,700]];
+    const gl=genderLine(p);if(gl){ty+=15*FS;lw.push([gl,11.5,500]);g+=`<text x="${cx}" y="${ty}" font-size="11.5" font-weight="500" text-anchor="middle" fill="${COL().gender}">${esc(gl)}</text>`}
+    if(p.dead&&p.cause){ty+=15*FS;lw.push(['เสียชีวิต: '+p.cause,11.5]);g+=`<text x="${cx}" y="${ty}" font-size="11.5" text-anchor="middle" fill="${COL().other}">เสียชีวิต: ${esc(p.cause)}</text>`}
+    wrapDx(p.dx).forEach(l=>{ty+=15*FS;lw.push([l,11.5,500]);g+=`<text x="${cx}" y="${ty}" font-size="11.5" font-weight="500" text-anchor="middle" fill="${COL().dx}">${esc(l)}</text>`});
+    bottoms[p.id]=ty;halfW[p.id]=Math.max(...lw.map(([t,z,w])=>tw(t,z*FS,w)/2));
+    nodes+=`<g data-id="${esc(p.id)}" style="cursor:pointer">${g}</g>`});
+  // emotional relationships: pick the curve that avoids text and symbols
+  {const C=COL(),HL=`stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke"`;
+   const obs=[];st.people.forEach(p=>{const cx=X(p.id),cy=Y(p.id);obs.push({id:p.id,sym:1,x0:cx-S/2-3,x1:cx+S/2+3,y0:cy-S/2-3,y1:cy+S/2+3});if(tops[p.id]!=null&&bottoms[p.id]!=null)obs.push({id:p.id,x0:cx-(halfW[p.id]||20)-4,x1:cx+(halfW[p.id]||20)+4,y0:tops[p.id]-3,y1:bottoms[p.id]+5})});
+   ulab.forEach(b=>obs.push(b));const used=[];
+   const cost=(pts,A,B)=>{let c=0;for(let i=2;i<pts.length-2;i++){const [x,y]=pts[i];for(const o of obs){if(o.sym&&(o.id===A||o.id===B))continue;if(x>o.x0&&x<o.x1&&y>o.y0&&y<o.y1)c+=o.sym?3:2}
+       for(const q of used){if(Math.abs(q[0]-x)<9&&Math.abs(q[1]-y)<9){c+=.6;break}}}return c};
+   st.rels.forEach(r=>{const A=byId(r.a),B=byId(r.b);if(!A||!B)return;const ax=X(A.id),ay=Y(A.id),bx=X(B.id),by=Y(B.id);const cands=[];
+     if(gen[A.id]===gen[B.id]){const y0=ay-S/2-4,h0=22+Math.min(70,Math.abs(bx-ax)*.12);[1,1.4,.7,1.9,2.5,3.3,4.2].forEach((m,i)=>cands.push({p:qpts([ax,y0],[(ax+bx)/2,y0-h0*2*m],[bx,y0]),pen:i*.25}))}
+     else{const dx=bx-ax,dy=by-ay,D=Math.hypot(dx,dy)||1,o=S/2+8;
+       [0,-.5,.5,-1,1].forEach((t,ti)=>{const rot=(x,y,th)=>[x*Math.cos(th)-y*Math.sin(th),x*Math.sin(th)+y*Math.cos(th)];const ua=rot(dx/D,dy/D,t*.6),ub=rot(-dx/D,-dy/D,-t*.6);
+         const a=[ax+ua[0]*o,ay+ua[1]*o],b=[bx+ub[0]*o,by+ub[1]*o];
+         [30,-30,60,-60,100,-100,0,150,-150,210,-210].forEach((k,ki)=>{const c=[(a[0]+b[0])/2+dy/D*k,(a[1]+b[1])/2-dx/D*k];cands.push({p:qpts(a,c,b),pen:ki*.08+ti*.15})});
+         if(ti<3){const K=[-420,-300,-200,-120,-50,0,50,120,200,300,420];K.forEach(k1=>K.forEach(k2=>{if(k1===k2)return;const c1=[a[0]+(b[0]-a[0])/3+dy/D*k1,a[1]+(b[1]-a[1])/3-dx/D*k1],c2=[a[0]+(b[0]-a[0])*2/3+dy/D*k2,a[1]+(b[1]-a[1])*2/3-dx/D*k2];cands.push({p:cpts(a,c1,c2,b),pen:1.2+(Math.abs(k1)+Math.abs(k2))/400+ti*.15})}))}})}
+     let best=null;for(const c of cands){const v=cost(c.p,A.id,B.id)+c.pen;if(!best||v<best.v)best={v,p:c.p}}
+     best.p.forEach((q,i)=>{if(i%2===0)used.push(q)});back+=relSvg(r.type,best.p)});
+   nodes=nodes.replace(/<text /g,`<text ${HL} `)}
+  const bodyBottom=Math.max(TOP+S,...Object.values(bottoms))+PAD+30;
+  // household
+  const hm=st.people.filter(p=>p.home);
+  if(hm.length){const boxes=[];L.rows.forEach(r=>{let grp=[];const flush=()=>{if(grp.length){const xs=grp.map(X),cy=Y(grp[0]);const hw=Math.max(S/2+8,...grp.map(id=>halfW[id]||0));boxes.push({x1:Math.min(...xs)-hw-PAD,x2:Math.max(...xs)+hw+PAD,y1:cy-S/2-(byId(grp[0])&&grp.some(id=>byId(id).index)?6:0)-PAD-4,y2:Math.max(...grp.map(id=>bottoms[id]||cy+S/2))+6+PAD})}grp=[]};r.forEach(id=>{if(byId(id).home)grp.push(id);else flush()});flush()});
+    const rects=boxes.slice(),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),BW=20;
+    boxes.forEach((b,i)=>{if(!i)return;const prev=boxes.slice(0,i).reduce((best,a)=>{const d=Math.abs((a.x1+a.x2)/2-(b.x1+b.x2)/2)+Math.abs(a.y2-b.y1)*2;return !best||d<best.d?{a,d}:best},null).a;
+      if(prev.y2<b.y1){const c1=cl((b.x1+b.x2)/2,prev.x1+30,prev.x2-30),c2=cl(c1,b.x1+30,b.x2-30),gm=(prev.y2+b.y1)/2;
+        rects.push({x1:c1-BW,x2:c1+BW,y1:prev.y2-4,y2:gm+BW},{x1:Math.min(c1,c2)-BW,x2:Math.max(c1,c2)+BW,y1:gm-BW,y2:gm+BW},{x1:c2-BW,x2:c2+BW,y1:gm-BW,y2:b.y1+4})}
+      else{const l=prev.x2<b.x1?prev:b,r=prev.x2<b.x1?b:prev,ym=(Math.max(l.y1,r.y1)+Math.min(l.y2,r.y2))/2;rects.push({x1:l.x2-4,x2:r.x1+4,y1:ym-BW,y2:ym+BW})}});
+    const C=4,gx0=Math.min(...rects.map(r=>r.x1))-C,gy0=Math.min(...rects.map(r=>r.y1))-C;const nx=Math.ceil((Math.max(...rects.map(r=>r.x2))-gx0)/C)+2,ny=Math.ceil((Math.max(...rects.map(r=>r.y2))-gy0)/C)+2;
+    const F=new Uint8Array(nx*ny);rects.forEach(r=>{for(let j=Math.round((r.y1-gy0)/C);j<Math.round((r.y2-gy0)/C);j++)for(let i=Math.round((r.x1-gx0)/C);i<Math.round((r.x2-gx0)/C);i++)F[j*nx+i]=1});
+    const on=(i,j)=>i>=0&&j>=0&&i<nx&&j<ny&&F[j*nx+i];const E=new Map(),k=(i,j)=>i+','+j;
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)if(on(i,j)){if(!on(i,j-1))E.set(k(i,j),[i+1,j]);if(!on(i+1,j))E.set(k(i+1,j),[i+1,j+1]);if(!on(i,j+1))E.set(k(i+1,j+1),[i,j+1]);if(!on(i-1,j))E.set(k(i,j+1),[i,j])}
+    let best=[];while(E.size){const [s0]=E.keys();let cur=s0.split(',').map(Number);const loop=[];let guard=0;while(guard++<1e6){const key=k(...cur);const nx2=E.get(key);if(!nx2)break;E.delete(key);loop.push(cur);cur=nx2}if(loop.length>best.length)best=loop}
+    const pts=best.filter((p,i)=>{const a=best[(i-1+best.length)%best.length],b=best[(i+1)%best.length];return (p[0]-a[0])*(b[1]-p[1])-(p[1]-a[1])*(b[0]-p[0])!==0}).map(p=>[gx0+p[0]*C,gy0+p[1]*C]);
+    if(pts.length>2){let d='';pts.forEach((v,i)=>{const a=pts[(i-1+pts.length)%pts.length],b=pts[(i+1)%pts.length];const la=Math.hypot(v[0]-a[0],v[1]-a[1]),lb=Math.hypot(b[0]-v[0],b[1]-v[1]);const r=Math.min(22,la/2,lb/2);
+      const p1=[v[0]+(a[0]-v[0])/la*r,v[1]+(a[1]-v[1])/la*r],p2=[v[0]+(b[0]-v[0])/lb*r,v[1]+(b[1]-v[1])/lb*r];d+=(i?'L':'M')+p1.join(' ')+'Q'+v.join(' ')+' '+p2.join(' ')});
+      hh=`<path d="${d}Z" fill="${CV('--hhf','rgba(0,105,90,.06)')}" stroke="${CV('--hh','#00695a')}" stroke-width="2" stroke-dasharray="8 6"/>`}}
+  // legend
+  const items=[];const used=t=>st.unions.some(u=>u.status===t);const P0={sex:'M'},P1={sex:'F'},P2={sex:'U'};
+  items.push(['ชาย',sym(P0,8,0,16,{sw:1.6})],['หญิง',sym(P1,8,0,16,{sw:1.6})]);
+  if(st.people.some(p=>isP(p)&&(shp(p)==='U'||shp(p)==='N')))items.push(['นอนไบนารี / ไม่ระบุเพศ',sym(P2,8,0,14,{sw:1.6})]);
+  const tr=(sx,dot)=>sym({sex:sx},10,0,20,{sw:1.6})+`<path d="M4 -4H16L10 6Z" fill="none" stroke="#14201d" stroke-width="1.4"${dot?' stroke-dasharray="2 2"':''}/>`;
+  if(st.people.some(p=>isP(p)&&orLabel(p)==='Gay'))items.push(['Gay',tr('M')]);
+  if(st.people.some(p=>isP(p)&&orLabel(p)==='Lesbian'))items.push(['Lesbian',tr('F')]);
+  if(st.people.some(p=>isP(p)&&p.orient==='bi'))items.push(['Bisexual (สามเหลี่ยมเส้นประ)',tr(st.people.find(p=>p.orient==='bi').sex,1)]);
+  if(st.people.some(p=>transInner(p)==='M'))items.push(['Trans (นอก=เพศสภาพ, ใน=AMAB)',sym({sex:'F'},10,0,20,{sw:1.6})+sym({sex:'M'},10,0,10,{sw:1.4})]);
+  if(st.people.some(p=>transInner(p)==='F'))items.push(['Trans (นอก=เพศสภาพ, ใน=AFAB)',sym({sex:'M'},10,0,20,{sw:1.6})+sym({sex:'F'},10,0,10,{sw:1.4})]);
+  if(st.people.some(p=>lgbt(p)&&!transInner(p)&&!ORT[p.orient]))items.push(['เพศสภาพ/รสนิยม (ใต้ชื่อ)','<text x="0" y="5" font-size="11" font-weight="500" fill="#7b3fc4">AMAB</text>']);
+  if(st.people.some(p=>p.kind==='preg'))items.push(['ตั้งครรภ์','<path d="M10 -9L21 8L-1 8Z" fill="#fff" stroke="#14201d" stroke-width="1.6"/>']);
+  if(st.people.some(p=>p.kind==='sab'))items.push(['แท้งเอง (SAB)','<path d="M10 -7L18 7L2 7Z" fill="#14201d"/>']);
+  if(st.people.some(p=>p.kind==='top'))items.push(['ยุติการตั้งครรภ์ (TOP)','<path d="M10 -7L18 7L2 7Z" fill="#fff" stroke="#14201d" stroke-width="1.6"/><line x1="0" y1="10" x2="20" y2="-9" stroke="#14201d" stroke-width="1.6"/>']);
+  if(st.people.some(p=>p.kind==='sb'))items.push(['ตายคลอด (SB)',sym(P0,10,0,13,{sw:1.6})+'<path d="M1 -9L19 9M19 -9L1 9" stroke="#14201d" stroke-width="1.6"/>']);
+  if(st.people.some(p=>p.twin&&p.twinType!=='mz'))items.push(['แฝดไข่คนละใบ','<path d="M2 9L12 -9L22 9" fill="none" stroke="#14201d" stroke-width="2"/>']);
+  if(st.people.some(p=>p.twin&&p.twinType==='mz'))items.push(['แฝดเหมือน (ไข่ใบเดียว)','<path d="M2 9L12 -9L22 9M6 2H18" fill="none" stroke="#14201d" stroke-width="2"/>']);
+  if(st.people.some(p=>p.dead&&isP(p)))items.push(['เสียชีวิต',sym(P0,8,0,16,{sw:1.6})+'<path d="M-2 -10L18 10M18 -10L-2 10" stroke="#14201d" stroke-width="1.8"/>']);
+  if(st.people.some(p=>p.index))items.push(['ผู้ป่วย (index)','<path d="M0 8L12 -4" stroke="#14201d" stroke-width="2"/><path d="M14 -6l-9 1l7 7z" fill="#14201d"/>']);
+  const ln=extra=>`<path d="M0 0H28" stroke="#14201d" stroke-width="2"${extra||''}/>`;
+  if(used('married'))items.push(['แต่งงาน',ln()]);if(used('cohab'))items.push(['อยู่ด้วยกัน',ln(' stroke-dasharray="7 5"')]);
+  if(used('sep'))items.push(['แยกกันอยู่',ln()+'<line x1="8" y1="8" x2="20" y2="-8" stroke="#14201d" stroke-width="2"/>']);
+  if(used('div'))items.push(['หย่า',ln()+'<line x1="5" y1="8" x2="15" y2="-8" stroke="#14201d" stroke-width="2"/><line x1="13" y1="8" x2="23" y2="-8" stroke="#14201d" stroke-width="2"/>']);
+  if(st.people.some(p=>p.adopted))items.push(['บุตรบุญธรรม',`<path d="M14 -10V10" stroke="#14201d" stroke-width="2" stroke-dasharray="5 4"/>`]);
+  [...new Set(st.rels.map(r=>r.type))].forEach(t=>items.push([RT[t],relSvg(t,qpts([0,0],[17,0],[34,0],20))]));
+  if(hm.length)items.push(['อยู่บ้านเดียวกัน','<rect x="0" y="-9" width="30" height="18" rx="5" fill="none" stroke="#00695a" stroke-width="2" stroke-dasharray="5 4"/>']);
+  items.push(['โรคประจำตัว',`<text x="0" y="5" font-size="12" font-weight="500" fill="${COL().dx}">HT</text>`]);
+  let leg='',H=bodyBottom;
+  if(o.legend){const LY=bodyBottom+40,RH=Math.round(Math.max(28,30*FS));leg=`<line x1="30" y1="${LY-26}" x2="${W-30}" y2="${LY-26}" stroke="#d6ddd9"/><text x="30" y="${LY}" font-size="13" font-weight="700" fill="#14201d">สัญลักษณ์</text>`;
+    let lx=30,lrow=0;items.forEach(it=>{const w=42+tw(it[0],13*FS)+26;if(lx>30&&lx+w>W-20){lx=30;lrow++}const cx=lx,cy=LY+RH+lrow*RH;lx+=w;leg+=`<g transform="translate(${cx},${cy})">${it[1]}<text x="42" y="5" font-size="13" fill="#14201d">${esc(it[0])}</text></g>`});
+    H=LY+RH+lrow*RH+RH}
+  const scl=t=>t.replace(/font-size="([\d.]+)"/g,(m,v)=>`font-size="${(+v*FS).toFixed(1)}"`);nodes=scl(nodes);leg=scl(leg);
+  const ids=st.people.map(p=>p.id);const bx0=Math.min(...ids.map(id=>X(id)-Math.max(halfW[id]||0,S/2+36)))-PAD-6,bx1=Math.max(...ids.map(id=>X(id)+Math.max(halfW[id]||0,S/2+10)))+PAD+6;
+  const by1=o.legend?H:Math.max(...ids.map(id=>bottoms[id]||0))+PAD+10;
+  const kS=Math.max(1,S/44),sw=t=>kS===1?t:t.replace(/stroke-width="([\d.]+)"/g,(q,v)=>`stroke-width="${(+v*kS).toFixed(2)}"`).replace(/stroke-dasharray="([\d. ]+)"/g,(q,v)=>`stroke-dasharray="${v.trim().split(/\s+/).map(n=>(+n*kS).toFixed(1)).join(' ')}"`);
+  return {inner:sw(`${hh}${back}${lines}${nodes}`)+leg,W,H,m,wrapT,bx0:o.legend?0:bx0,bx1:o.legend?W:bx1,by0:Math.max(0,TOP-S/2-100),by1}}
+function pageDims(o){if(o.page==='custom')return [Math.max(50,+o.cw||297),Math.max(50,+o.ch||210)];const [a,b]=PAGES[o.page]||PAGES.A4;return o.orient==='port'?[b,a]:[a,b]}
+function compose(o){const c=build(o);const [pw,ph]=pageDims(o);const U=4,PW=pw*U,PH=ph*U,MG=8*U,TZ=22;const m=c.m;
+  const cw=c.bx1-c.bx0,ch=c.by1-c.by0;const ax=MG,ay=MG+TZ+10,aw=PW-2*MG;
+  const lines0=[];if(m.rec)lines0.push(['ผู้บันทึก: '+m.rec,700]);if(m.place)lines0.push(['สถานที่: '+m.place,400]);if(m.made)lines0.push(['วันที่: '+thDate(m.made),400]);
+  let s=1,MZ=12,MLH=17,ml=[],fh=0;
+  for(let k=0;k<3;k++){ml=lines0.slice();if(m.note&&m.note.trim())c.wrapT(m.note.trim(),MZ,Math.max(cw*s*.6,90*U*MZ/12)).forEach(l=>ml.push([l,400]));
+    fh=ml.length?ml.length*MLH+MZ*.6:0;const ah=Math.max(40,PH-ay-MG-fh);s=Math.min(aw/cw,ah/ch,10*U/(13*FS));
+    MZ=Math.max(11,Math.min(36,13*FS*s*.85));MLH=Math.round(MZ*1.4)}
+  const ah=Math.max(40,PH-ay-MG-fh);const tx=ax+(aw-cw*s)/2-c.bx0*s,ty=ay+(ah-ch*s)/2-c.by0*s;
+  const rx=tx+c.bx1*s,by=ty+c.by1*s;
+  const meta=ml.map(([t,w],i)=>`<text x="${rx.toFixed(1)}" y="${(by+MZ+i*MLH).toFixed(1)}" font-size="${MZ.toFixed(1)}" text-anchor="end" font-weight="${w}" fill="${w>400?'#13201c':'#3d4b47'}">${esc(t)}</text>`).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PW} ${PH}" width="${PW}" height="${PH}" font-family="'${o.font}','IBM Plex Sans Thai','Leelawadee UI','Thonburi',Tahoma,sans-serif"><rect width="${PW}" height="${PH}" fill="#fff"/><text x="${MG}" y="${MG+TZ*.8}" font-size="${TZ}" font-weight="700" fill="${CV('--green','#00463c')}">Genogram</text><g transform="translate(${tx.toFixed(1)},${ty.toFixed(1)}) scale(${s.toFixed(4)})">${c.inner}</g>${meta}</svg>`;
+  return {svg,PW,PH,pw,ph,s,eff:13*FS*s/U,fill:(cw*s*(ch*s+fh))/(aw*(PH-ay-MG))}}
+let lastPage=[297,210];
+function draw(){const r=compose(O());lastSvg=r.svg;lastW=r.PW;lastH=r.PH;lastPage=[r.pw,r.ph];
+  const paper=$('paper');if(zoom==null)zoom=Math.max(.15,Math.min(2,(paper.clientWidth-28)/r.PW));
+  paper.style.height=innerWidth<980?Math.min(innerHeight*.72,r.PH*zoom+26)+'px':'';
+  paper.innerHTML=lastSvg.replace(`width="${r.PW}" height="${r.PH}"`,`width="${(r.PW*zoom).toFixed(1)}" height="${(r.PH*zoom).toFixed(1)}"`);
+}
+function smartFit(){const base=O();let best=null;
+  for(let gap=70;gap<=140;gap+=10)for(let fs=90;fs<=240;fs+=15)for(const sr of [.9,1.05,1.2]){const sym=Math.max(30,Math.min(110,Math.round(44*fs/100*sr/2)*2));const o=Object.assign({},base,{gap,fs,sym,pad:Math.round(8+6*fs/100)});
+    const r=compose(o);const sc=r.eff*(0.55+0.45*Math.min(1,r.fill))*(1+0.04*(sr-1));if(!best||sc>best.sc)best={sc,o,r}}
+  st.opts=best.o;save();renderOpts();zoom=null;draw();toast('จัดขนาดให้พอดีหน้า '+(st.opts.page==='custom'?'':st.opts.page+' ')+(st.opts.page==='custom'?'':st.opts.orient==='port'?'แนวตั้ง':'แนวนอน')+' แล้ว')}
+
+/* ---------- editor ---------- */
+function renderPeople(){$('people').innerHTML=st.people.map(p=>`<button class="pchip${p.id===sel?' on':''}" data-pick="${esc(p.id)}">${!isP(p)?'▲':shp(p)==='M'?'■':shp(p)==='F'?'●':'◆'} ${esc(isP(p)?nm(p):(p.name||KD[p.kind]))}${p.index?' <i>ผู้ป่วย</i>':''}${p.dead?' <i>†</i>':''}</button>`).join('')+`<button class="pchip add" id="addLoose">+ เพิ่มคน</button>`}
+function unionLabel(u){return [u.a,u.b].map(q=>q?nm(byId(q)):'ไม่ระบุ').join(' + ')}
+function renderEditor(){const ed=$('editor');const p=byId(sel);
+  if(!p){ed.innerHTML=`<h2>เลือกคนเพื่อแก้ไข</h2><p class="muted">แตะชื่อด้านบน หรือแตะสัญลักษณ์ในภาพ</p>`;return}
+  const others=st.people.filter(q=>q.id!==p.id);
+  const ul=unionsOf(p.id);const myRels=st.rels.filter(r=>r.a===p.id||r.b===p.id);
+  const parentOpts=st.unions.filter(u=>u.a!==p.id&&u.b!==p.id).map(u=>`<option value="${esc(u.id)}"${p.parents===u.id?' selected':''}>${esc(unionLabel(u))}</option>`).join('');
+  ed.innerHTML=`<h2>${esc(nm(p))}</h2>
+  <div class="row"><label class="f">ชื่อ / ความสัมพันธ์<input type="text" id="fName" value="${esc(p.name)}" placeholder="เช่น พ่อ, ป้า, นาย ก."></label>
+  <label class="f">${!isP(p)?'อายุครรภ์ (สัปดาห์)':p.dead?'อายุ (ตอนนี้ถ้ามีชีวิต)':'อายุ (ปี)'}<input type="number" inputmode="numeric" id="fAge" value="${esc(p.age)}" min="0" max="130"></label></div>
+  <label class="f" style="margin-top:10px">ประเภท<select id="fKind">${Object.entries(KD).map(([k,v])=>`<option value="${k}"${(p.kind||'person')===k?' selected':''}>${v}</option>`).join('')}</select></label>
+  <h3>เพศกำเนิด (sex assigned at birth)</h3><div class="seg" id="fSex">${[['M','ชาย'],['F','หญิง'],['U','ไม่ระบุ']].map(([v,t])=>`<button data-v="${v}" class="${p.sex===v?'on':''}">${t}</button>`).join('')}</div>
+  ${isP(p)?`<label class="ck" style="margin-top:8px"><input type="checkbox" id="fLg"${lgOpen(p)?' checked':''}>ความหลากหลายทางเพศ (LGBTQ+)</label>`:''}
+  <div${isP(p)&&lgOpen(p)?'':' hidden'}><h3>เพศสภาพ (gender identity) · เพศที่เป็นตัวตน</h3><div class="seg" id="fGi">${[['M','ชาย'],['F','หญิง'],['N','นอนไบนารี']].map(([v,t])=>`<button data-v="${v}" class="${(p.gi||p.sex)===v?'on':''}">${t}</button>`).join('')}</div>
+  <label class="f" style="margin-top:10px">รสนิยมทางเพศ (ไม่บังคับ)<select id="fOrient">${Object.entries(OR).map(([k,v])=>`<option value="${k}"${(p.orient||'')===k?' selected':''}>${v}</option>`).join('')}</select></label></div>
+  ${genderLine(p)?`<p class="muted" style="margin:6px 0 0">ในภาพจะแสดงว่า: <b style="color:#7b3fc4">${esc(genderLine(p))}</b></p>`:''}
+  <div class="checks"><label class="ck"><input type="checkbox" id="fIndex"${p.index?' checked':''}>ผู้ป่วยหลัก (index)</label>
+  <label class="ck"><input type="checkbox" id="fHome"${p.home?' checked':''}>อยู่บ้านเดียวกัน</label>
+  <label class="ck"><input type="checkbox" id="fDead"${p.dead?' checked':''}>เสียชีวิตแล้ว</label></div>
+  <div id="deadBox"${p.dead?'':' hidden'}><div class="row" style="margin-top:8px"><label class="f">อายุที่เสียชีวิต<input type="number" inputmode="numeric" id="fDAge" value="${esc(p.deathAge)}"></label>
+  <label class="f">สาเหตุการตาย<input type="text" id="fCause" value="${esc(p.cause)}" placeholder="เช่น MI, CA lung"></label></div>
+  <div class="chips" style="margin-top:8px">${CAUSE.map(c=>`<button class="chip cz${p.cause===c?' on':''}" data-cause="${c}">${c}</button>`).join('')}</div></div>
+  <h3>โรคประจำตัว</h3><div class="chips">${[...new Set([...DX,...p.dx])].map(d=>`<button class="chip${p.dx.includes(d)?' on':''}" data-dx="${esc(d)}">${esc(d)}</button>`).join('')}</div>
+  <div class="addrow"><input type="text" id="dxNew" placeholder="โรคอื่น เช่น CA breast, SLE"><button class="tb" id="dxAdd">เพิ่ม</button></div>
+  <h3>เพิ่มญาติของ ${esc(nm(p))}</h3>
+  <div class="add"><button data-add="father"><b>+</b> พ่อ</button><button data-add="mother"><b>+</b> แม่</button><button data-add="spouse"><b>+</b> คู่ครอง</button><button data-add="son"><b>+</b> ลูกชาย</button><button data-add="daughter"><b>+</b> ลูกสาว</button><button data-add="sib"><b>+</b> พี่น้อง</button><button data-add="preg"><b>+</b> ตั้งครรภ์/แท้ง</button></div>
+  <h3>เป็นลูกของ</h3><select id="fParents"><option value="">ไม่ระบุ / ไม่แสดงพ่อแม่</option>${parentOpts}</select>
+  <label class="ck" style="margin-top:6px"><input type="checkbox" id="fAdopt"${p.adopted?' checked':''}>บุตรบุญธรรม</label>
+  ${p.parents&&kidsOf(p.parents).length>1?`<div class="row" style="margin-top:6px"><label class="f">เป็นฝาแฝดกับ<select id="fTwin"><option value="">ไม่ใช่แฝด</option>${kidsOf(p.parents).filter(q=>q.id!==p.id).map(q=>`<option value="${esc(q.id)}"${p.twin===q.id?' selected':''}>${esc(nm(q))}</option>`).join('')}</select></label>
+  <label class="f">ชนิดแฝด<select id="fTwinT"><option value="dz"${p.twinType!=='mz'?' selected':''}>ไข่คนละใบ (DZ)</option><option value="mz"${p.twinType==='mz'?' selected':''}>ไข่ใบเดียว/แฝดเหมือน (MZ)</option></select></label></div>`:''}
+  ${ul.length?`<h3>คู่ครอง</h3>${ul.map(u=>`<div class="rel"><span>${esc(nm(byId(partnerIn(u,p.id)))||'ไม่ระบุ')}</span><select data-ust="${esc(u.id)}">${Object.entries(UST).map(([k,v])=>`<option value="${k}"${u.status===k?' selected':''}>${v}</option>`).join('')}</select><button class="x" data-delu="${esc(u.id)}" aria-label="ลบ">×</button></div><div class="row" style="margin:0 0 12px"><label class="f">${u.status==='cohab'?'ปีที่เริ่มอยู่ด้วยกัน':'ปีที่แต่งงาน'} (พ.ศ.)<input type="number" inputmode="numeric" data-uy1="${esc(u.id)}" value="${esc(u.y1||'')}" placeholder="ไม่บังคับ"></label>${u.status==='div'||u.status==='sep'?`<label class="f">${u.status==='div'?'ปีที่หย่า':'ปีที่แยกกัน'} (พ.ศ.)<input type="number" inputmode="numeric" data-uy2="${esc(u.id)}" value="${esc(u.y2||'')}" placeholder="ไม่บังคับ"></label>`:''}</div>`).join('')}`:''}
+  <h3>ความสัมพันธ์ทางอารมณ์</h3>
+  ${myRels.map(r=>`<div class="rel"><span>${esc(nm(byId(r.a===p.id?r.b:r.a)))}</span><select data-rt="${esc(r.id)}">${Object.entries(RT).map(([k,v])=>`<option value="${k}"${r.type===k?' selected':''}>${v}</option>`).join('')}</select><button class="x" data-delr="${esc(r.id)}" aria-label="ลบ">×</button></div>`).join('')}
+  ${others.length?`<div class="rel"><select id="rWho">${others.map(q=>`<option value="${esc(q.id)}">${esc(nm(q))}</option>`).join('')}</select><select id="rType">${Object.entries(RT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class="x" id="rAdd" aria-label="เพิ่ม" style="color:var(--acc)">+</button></div>`:''}
+  <button class="danger" id="delP">${confirmDel===p.id?'แตะอีกครั้งเพื่อยืนยันการลบ':'ลบคนนี้'}</button>`;
+}
+/* ---------- analysis ---------- */
+function analyze(){
+  const P=st.people.filter(isP),out=[],tags=[];
+  const add=(sec,t,lvl)=>{let s=out.find(o=>o.sec===sec);if(!s)out.push(s={sec,items:[]});s.items.push({t,lvl:lvl||''})};
+  const tag=(t,lvl)=>{if(!tags.some(x=>x.t===t))tags.push({t,lvl:lvl||'w'})};
+  const N=p=>esc(nm(p)),age=p=>p.dead?(+p.deathAge||null):(p.age===''||p.age==null?null:+p.age);
+  const unionOf=uid=>st.unions.find(u=>u.id===uid);
+  const parents=p=>{const u=p&&p.parents&&unionOf(p.parents);return u?[u.a,u.b].map(byId).filter(q=>q&&isP(q)):[]};
+  const kids=p=>unionsOf(p.id).flatMap(u=>kidsOf(u.id)).filter(isP);
+  const sibs=p=>{const s=new Set();parents(p).forEach(q=>kids(q).forEach(k=>k.id!==p.id&&s.add(k)));return [...s]};
+  const partners=p=>unionsOf(p.id).map(u=>({u,q:byId(partnerIn(u,p.id))})).filter(x=>x.q);
+  const txt=p=>((p.dx||[]).join(' ')+' '+(p.dead?p.cause||'':'')).toLowerCase();
+  const has=(p,d)=>(p.dx||[]).includes(d)||(p.dead&&(p.cause||'').toLowerCase().includes(d.toLowerCase()));
+  const idx=P.find(p=>p.index);
+  const L=layout(),G=id=>L.gen[id];const gens=new Set(P.map(p=>G(p.id))).size;
+  const rel=(a,b)=>st.rels.find(r=>(r.a===a&&r.b===b)||(r.a===b&&r.b===a));
+  const pos=t=>t==='close'||t==='fused',neg=t=>t==='conflict'||t==='hostile'||t==='cutoff'||t==='distant';
+  const list=a=>a.map(N).join(', ');
+  const isUnion=(a,b)=>st.unions.some(u=>(u.a===a&&u.b===b)||(u.a===b&&u.b===a));
+  const isPC=(a,b)=>parents(byId(a)).some(q=>q.id===b)||parents(byId(b)).some(q=>q.id===a);
+  const H=P.filter(p=>p.home&&!p.dead),hs=new Set(H.map(p=>p.id));
+  const CARE=['Dementia','Stroke','CKD','Psychosis','COPD','Cirrhosis'];
+  const careNeed=p=>CARE.some(d=>has(p,d))||(age(p)!=null&&age(p)>=80);
+  let stress=[];
+
+  /* 1 Family structure */
+  const S1='1. โครงสร้างครอบครัว (Family structure)';
+  if(H.length){
+    const hg=new Set(H.map(p=>G(p.id)));
+    const couples=st.unions.filter(u=>hs.has(u.a)&&hs.has(u.b)&&(u.status==='married'||u.status==='cohab'));
+    const dep=H.filter(p=>{const a=age(p);return a!=null&&(a<15||a>=60)}).length,work=H.filter(p=>{const a=age(p);return a!=null&&a>=15&&a<60}).length;
+    const gl=[...hg].sort((a,b)=>a-b);const skip=gl.length>=2&&!H.some(p=>G(p.id)===gl[0]+1)&&gl[1]-gl[0]>=2;
+    const step=H.some(k=>{const ps=parents(k);return ps.some(q=>hs.has(q.id))&&couples.some(u=>[u.a,u.b].some(x=>ps.some(q=>q.id===x))&&k.parents!==u.id)});
+    let type,tg;
+    if(H.length===1){type='อยู่คนเดียว (single-person household)';tg='Living alone'}
+    else if(skip){type='<b>Skipped-generation family</b> ปู่ย่าตายายเลี้ยงหลานโดยไม่มีรุ่นพ่อแม่อยู่ด้วย (custodial grandparent)';tg='Skipped-generation family'}
+    else if(step){type=(hg.size>=3?`<b>Extended family</b> อยู่ร่วมกัน ${hg.size} รุ่น และเป็น `:'')+'<b>Blended / reconstituted family</b> (มีพ่อเลี้ยงหรือแม่เลี้ยง)';tg='Blended family';if(hg.size>=3)tag('Extended family','')}
+    else if(hg.size>=3){type=`<b>Extended family</b> อยู่ร่วมกัน ${hg.size} รุ่น`;tg='Extended family'}
+    else if(couples.length===1&&hg.size===2){type='<b>Nuclear family</b>';tg='Nuclear family'}
+    else if(couples.length===0&&hg.size===2){type='<b>Single-parent family</b>';tg='Single-parent family'}
+    else if(couples.length===1&&H.length===2){type='คู่สมรสอยู่ด้วยกันสองคน (couple-only / empty nest)';tg='Couple-only household'}
+    else{type='ครอบครัวที่มีญาติอื่นอยู่ร่วม (extended, collateral)';tg='Extended family'}
+    tag(tg,'');
+    add(S1,`${type} มีสมาชิกในบ้าน ${H.length} คน ได้แก่ ${list(H)}`);
+    if(work||dep){const r=work?dep/work:99;add(S1,`Dependency ratio ในบ้านคือ ${dep}:${work} (คนอายุน้อยกว่า 15 หรือ 60 ปีขึ้นไป ต่อคนวัยทำงาน)${r>=1?' ภาระพึ่งพิงสูง กระทบทั้งเศรษฐานะและเวลาของผู้ดูแล':''}`,r>=1?'w':'');if(r>=1)tag('High dependency ratio')}
+    const dv=st.unions.filter(u=>u.status==='div'||u.status==='sep');if(dv.length)add(S1,`มีการหย่าร้างหรือแยกทาง ${dv.length} คู่ (${dv.map(u=>list([byId(u.a),byId(u.b)].filter(Boolean))).join(' / ')})`);
+  }else add(S1,'ยังไม่ได้ระบุว่าใครอยู่บ้านเดียวกัน ติ๊กช่อง "อยู่บ้านเดียวกัน" ก่อน จึงจะวิเคราะห์ household ได้','q');
+
+  /* 2 Family life cycle */
+  const S2='2. วงจรชีวิตครอบครัว (Family life cycle)';
+  if(idx){
+    const cur=partners(idx).find(x=>x.u.status==='married'||x.u.status==='cohab');
+    const ks=kids(idx).filter(k=>!k.dead);const kh=ks.filter(k=>k.home);const ka=(kh.length?kh:ks).map(age).filter(a=>a!=null);const oldest=ka.length?Math.max(...ka):null;const ia=age(idx);
+    let d=null;
+    if(ia!=null&&ia>=65&&!kh.length)d=[8,'Aging family','Families in later life','ยอมรับการเปลี่ยนบทบาทระหว่างรุ่น ปรับตัวกับการเกษียณ การเจ็บป่วย และการสูญเสียคู่หรือเพื่อน'];
+    else if(!ks.length)d=cur?[1,'Married couple (beginning family)','The new couple','สร้างความผูกพันในระบบคู่สมรส ปรับความสัมพันธ์กับครอบครัวเดิมทั้งสองฝ่าย วางแผนครอบครัว']:(ia!=null&&ia<35?[0,'—','Leaving home: single young adult','แยกตัวทางอารมณ์จากครอบครัวเดิม (differentiation) และสร้างความมั่นคงด้านงานและการเงิน']:null);
+    else if(kh.length&&oldest!=null){d=oldest<2.5?[2,'Childbearing family','Families with young children','ปรับระบบคู่ให้มีที่ให้ลูก แบ่งงานเลี้ยงลูก งานบ้าน และการเงิน']
+      :oldest<6?[3,'Families with preschool children','Families with young children','ส่งเสริมพัฒนาการตามวัย จัดการความเครียดของพ่อแม่ และเวลาส่วนตัวของคู่']
+      :oldest<13?[4,'Families with school children','Families with young children','สนับสนุนการเรียน และเชื่อมกับโรงเรียนและชุมชน']
+      :oldest<20?[5,'Families with teenagers','Families with adolescents','ทำให้ขอบเขตครอบครัวยืดหยุ่นขึ้น (flexible boundaries) ให้วัยรุ่นมีอิสระควบคู่ความรับผิดชอบ และเริ่มใส่ใจรุ่นพ่อแม่ที่สูงวัย']
+      :[6,'Launching center family','Launching children and moving on','ยอมรับการเข้าออกของสมาชิก ปรับความสัมพันธ์กับลูกให้เป็นแบบผู้ใหญ่ต่อผู้ใหญ่ และรับมือกับความเจ็บป่วยของรุ่นพ่อแม่']}
+    else if(ks.length&&!kh.length)d=[7,'Middle-aged parents (empty nest)','Launching children and moving on','ฟื้นฟูความสัมพันธ์คู่สมรส (renegotiate marital system) รับบทบาทปู่ย่าตายาย และดูแลพ่อแม่ที่สูงวัย'];
+    if(d){add(S2,`Duvall stage ${d[0]||'–'}: <b>${d[1]}</b>${oldest!=null&&d[0]>=2&&d[0]<=6?' (ลูกคนโตที่อยู่บ้านอายุ '+oldest+' ปี)':''}; Carter & McGoldrick: <b>${d[2]}</b>`);add(S2,`Developmental tasks ของระยะนี้: ${d[3]}`);tag('Duvall stage '+d[0],'')}
+    const divs=partners(idx).filter(x=>x.u.status==='div'||x.u.status==='sep');
+    if(divs.length){const kd=divs.flatMap(x=>kidsOf(x.u.id)).filter(isP);const re=partners(idx).some(x=>x.u.status==='married'||x.u.status==='cohab');
+      add(S2,`ผู้ป่วยผ่าน<b>${re?'การหย่าร้างแล้วแต่งงานใหม่ (divorce → remarried family formation)':'การหย่าร้าง (divorce / post-divorce family)'}</b> ซึ่งเป็น family life cycle dislocation ตาม Carter & McGoldrick และต้องปรับตัวเพิ่มอีกรอบ${kd.length?` บุตรจากคู่เดิม (${list(kd)}) ควรประเมินเรื่อง co-parenting สิทธิการเลี้ยงดู และการปรับตัวของเด็ก`:''}`,'w');tag(re?'Remarried family':'Post-divorce family')}
+    const pa=parents(idx);const care=pa.filter(q=>!q.dead&&careNeed(q));const kmin=kh.filter(k=>{const a=age(k);return a!=null&&a<20});
+    if(care.length&&kmin.length){add(S2,`<b>Sandwich generation</b>: ผู้ป่วยต้องดูแลทั้งพ่อหรือแม่ (${list(care)}) และลูกที่ยังพึ่งพิง (${list(kmin)}) ในเวลาเดียวกัน`,'w');tag('Sandwich generation')}
+  }
+
+  /* 3 Family crisis / stressors */
+  const S3='3. วิกฤตและเหตุการณ์ในชีวิตครอบครัว (Family crisis)';
+  P.filter(p=>p.dead).forEach(p=>{const a=age(p);const c=(p.cause||'').toLowerCase();
+    if(c.includes('suicide')){add(S3,`<b>Situational crisis</b>: ${N(p)} เสียชีวิตจากการฆ่าตัวตาย ทำให้เกิด complicated grief ในสมาชิกที่เหลือ และญาติมีความเสี่ยงสูงขึ้น ควรคัดกรองด้วย 2Q/9Q/8Q`,'r');stress.push('suicide');tag('Suicide in family','r')}
+    else if(a!=null&&a<60){add(S3,`<b>Situational (non-normative) crisis</b>: ${N(p)} เสียชีวิตก่อนวัยอันควร อายุ ${a} ปี${p.cause?' จาก '+esc(p.cause):''} ควรถามเรื่อง unresolved grief และ anniversary reaction เมื่อสมาชิกคนอื่นอายุใกล้เคียงกัน`,'w');stress.push('death')}});
+  st.unions.filter(u=>u.status==='wid').forEach(u=>{const s=[u.a,u.b].map(byId).find(q=>q&&!q.dead);if(s){add(S3,`${N(s)} สูญเสียคู่ชีวิต (widowhood) ควรประเมิน bereavement ความโดดเดี่ยว และ depression`,'w');stress.push('widow')}});
+  st.unions.filter(u=>u.status==='div'||u.status==='sep').forEach(()=>stress.push('divorce'));
+  const loss={};st.people.filter(p=>!isP(p)&&(p.kind==='sab'||p.kind==='sb'||p.kind==='top')&&p.parents).forEach(p=>{(loss[p.parents]=loss[p.parents]||[]).push(p.kind)});
+  Object.entries(loss).forEach(([uid,a])=>{const u=unionOf(uid);if(!u)return;const ps=[u.a,u.b].map(byId).filter(Boolean);const sab=a.filter(k=>k==='sab'||k==='sb').length;
+    add(S3,`คู่ ${list(ps)} มี${a.map(k=>KD[k]).join(', ')} เป็น perinatal loss ที่มักไม่ถูกพูดถึง (disenfranchised grief)${sab>=2?' และเป็นการแท้งซ้ำ (recurrent pregnancy loss) ควรสืบค้นสาเหตุ':''}`,sab>=2?'w':'');stress.push('loss')});
+  const chronic=H.filter(p=>careNeed(p)||['DM','CKD','CA'].some(d=>has(p,d)));if(chronic.length)stress.push('illness');
+  if(H.some(p=>['Alcohol','Substance'].some(d=>has(p,d))))stress.push('substance');
+  if(st.rels.some(r=>r.type==='hostile'))stress.push('violence');
+  const ns=new Set(stress).size;
+  if(ns>=3){add(S3,`<b>Pile-up of stressors</b> พบ ${ns} ประเภท ได้แก่ ${[...new Set(stress)].map(x=>({suicide:'ฆ่าตัวตาย',death:'การตายก่อนวัย',widow:'การสูญเสียคู่',divorce:'หย่าร้าง',loss:'perinatal loss',illness:'โรคเรื้อรังในบ้าน',substance:'สุราหรือสารเสพติด',violence:'ความรุนแรง'}[x])).join(', ')} ตาม Double ABCX model (McCubbin) ครอบครัวเสี่ยงต่อ maladaptation ควรประเมิน family resources (ปัจจัย B) และการรับรู้ปัญหา (ปัจจัย C)`,'r');tag('Pile-up of stressors','r')}
+
+  /* 4 Family systems (Bowen) */
+  const S4='4. ระบบความสัมพันธ์ (Bowen family systems)';
+  st.rels.forEach(r=>{const a=byId(r.a),b=byId(r.b);if(!a||!b)return;const cp=isUnion(a.id,b.id);
+    if(r.type==='hostile'){const kidV=[a,b].some(q=>{const x=age(q);return x!=null&&x<18})||isPC(a.id,b.id);add(S4,`${N(a)} กับ ${N(b)} มีความรุนแรง: ${cp?'<b>Intimate partner violence (IPV)</b>':kidV?'<b>Child maltreatment / domestic violence</b>':'<b>Domestic violence</b>'} ควรประเมิน safety plan และพิจารณาส่งต่อ (OSCC / ศูนย์พึ่งได้)`,'r');tag(cp?'Intimate partner violence':'Domestic violence','r')}
+    else if(r.type==='cutoff'){add(S4,`<b>Emotional cutoff</b> ระหว่าง ${N(a)} กับ ${N(b)} เป็นการตัดขาดเพื่อหนีความตึงเครียดที่ยังไม่คลี่คลาย จะมีผลเมื่อต้องตัดสินใจเรื่องการดูแลหรือระยะท้ายของชีวิต`,'w');tag('Emotional cutoff')}
+    else if(r.type==='conflict'&&cp){add(S4,`<b>Marital conflict</b> ระหว่าง ${N(a)} กับ ${N(b)}`,'w');tag('Marital conflict')}
+    else if(r.type==='conflict')add(S4,`${N(a)} กับ ${N(b)} มีความขัดแย้ง (conflictual relationship)`,'w');
+    else if(r.type==='fused'){const gd=Math.abs(G(a.id)-G(b.id));const young=[a,b].find(q=>{const x=age(q);return x!=null&&x<18});
+      add(S4,`<b>Fusion / enmeshment</b> ระหว่าง ${N(a)} กับ ${N(b)} สะท้อน low differentiation of self${gd>=1&&young?` และเพราะเป็นคนต่างรุ่นกัน อาจเป็น <b>cross-generational coalition</b> หรือ <b>parentification</b> ของ ${N(young)} ซึ่งทำให้ generational boundary ไม่ชัด`:''}`,'w');tag(gd>=1&&young?'Cross-generational coalition':'Enmeshment')}});
+  const tri=new Set();
+  st.people.forEach(x=>{const rs=st.rels.filter(r=>r.a===x.id||r.b===x.id).map(r=>({o:r.a===x.id?r.b:r.a,t:r.type}));
+    rs.filter(r=>pos(r.t)).forEach(p1=>rs.filter(r=>neg(r.t)).forEach(n1=>{const u=isUnion(p1.o,n1.o);const rr=rel(p1.o,n1.o);
+      if(u||(rr&&neg(rr.t))){const k=[x.id,p1.o,n1.o].sort().join();if(tri.has(k))return;tri.add(k);
+        add(S4,`<b>Triangulation</b>: ${N(x)} ใกล้ชิดกับ ${N(byId(p1.o))} แต่ห่างเหินหรือขัดแย้งกับ ${N(byId(n1.o))}${u?' ซึ่งเป็นคู่ของกัน ความตึงเครียดระหว่างคู่จึงถูกเบี่ยงมาที่บุคคลที่สาม':''}`,'w');tag('Triangulation')}}))});
+  const MG=['Alcohol','Substance','Depression','Suicide','Psychosis'];
+  MG.forEach(d=>{const w=P.filter(q=>has(q,d));const g=new Set(w.map(q=>G(q.id)));if(g.size>=2){add(S4,`<b>Multigenerational transmission process</b>: พบ ${esc(d)} ใน ${g.size} รุ่น (${list(w)}) เป็นรูปแบบที่ถ่ายทอดข้ามรุ่น ทั้งทางพันธุกรรมและแบบแผนการรับมือกับความเครียด`,'w');tag('Multigenerational '+d)}});
+  if(idx){const sup=st.rels.filter(r=>(r.a===idx.id||r.b===idx.id)&&pos(r.type)).map(r=>byId(r.a===idx.id?r.b:r.a)).filter(q=>q&&!q.dead);
+    add(S4,sup.length?`Support system หลักของผู้ป่วยคือ ${list(sup)}`:'ยังไม่ทราบว่าใครเป็น support system ของผู้ป่วย ควรถามและทำ ecomap',sup.length?'':'q')}
+  if(!st.rels.length)add(S4,'ยังไม่ได้บันทึกเส้นความสัมพันธ์ จึงประเมิน family dynamics ไม่ได้','q');
+
+  /* 5 Medical family history */
+  const S5='5. ประวัติโรคในครอบครัว (Family medical history)';
+  if(idx){
+    const fd=[...parents(idx),...sibs(idx),...kids(idx)];
+    const FDX={DM:'คัดกรอง DM (FPG / HbA1c) ทุก 1-3 ปี',HT:'วัด BP อย่างน้อยปีละครั้ง',DLP:'ตรวจ lipid profile',CKD:'ตรวจ eGFR และ UACR',Depression:'คัดกรองด้วย 2Q',Alcohol:'คัดกรองด้วย AUDIT',Asthma:'ถามอาการ atopy'};
+    const seen=new Set();fd.forEach(q=>(q.dx||[]).concat(q.dead&&q.cause?[q.cause.split(' ')[0]]:[]).forEach(d=>seen.add(d)));
+    [...seen].forEach(d=>{const w=fd.filter(q=>has(q,d));if(!w.length)return;const self=has(idx,d);
+      add(S5,`<b>${esc(d)}</b> ในญาติสายตรง (first-degree relative) ได้แก่ ${list(w)}${self?' และผู้ป่วยก็เป็น':` ผู้ป่วยจึงมีความเสี่ยงสูงขึ้น${FDX[d]?' แนะนำ'+FDX[d]:''}`}`,self?'':'w')});
+    const prem=fd.filter(q=>{const a=age(q);const s=shp(q);return ['MI','CAD','Stroke'].some(d=>has(q,d))&&a!=null&&((s==='M'&&a<55)||(s==='F'&&a<65))});
+    if(prem.length){add(S5,`<b>Premature ASCVD</b> ในญาติสายตรง (${list(prem)}) คือชายที่เป็นก่อนอายุ 55 ปี หรือหญิงที่เป็นก่อน 65 ปี เป็น risk enhancer ควรประเมิน CV risk ของผู้ป่วยแบบเข้มขึ้น และถ้า LDL สูงมากให้นึกถึง familial hypercholesterolemia`,'w');tag('Premature ASCVD in FDR')}
+  }
+  const br=P.filter(q=>/breast/.test(txt(q))),ov=P.filter(q=>/ovar/.test(txt(q))),crc=P.filter(q=>/colon|rect|crc|endomet/.test(txt(q)));
+  const brY=br.filter(q=>{const a=age(q);return a!=null&&a<50});
+  if(ov.length||brY.length||br.length>=2){add(S5,`<b>HBOC red flags</b> (hereditary breast and ovarian cancer): ${[br.length?'breast CA '+br.length+' คน ('+list(br)+')':'',brY.length?'เป็นก่อนอายุ 50 ปี':'',ov.length?'ovarian CA ('+list(ov)+')':''].filter(Boolean).join(', ')} ควรส่ง genetic counseling เพื่อพิจารณาตรวจ BRCA1/2 และวางแผนคัดกรองเต้านมให้ญาติหญิงเร็วขึ้น`,'r');tag('HBOC risk','r')}
+  if(crc.length>=2){add(S5,`มะเร็งลำไส้หรือมดลูก ${crc.length} คน ให้นึกถึง Lynch syndrome (Amsterdam II "3-2-1") และเริ่ม colonoscopy เร็วขึ้นในญาติ`,'w');tag('Possible Lynch syndrome')}
+  ['DM','HT','CA'].forEach(d=>{const w=P.filter(q=>has(q,d));const g=new Set(w.map(q=>G(q.id)));if(g.size>=3&&!(d==='CA'&&(br.length||crc.length>=2)))add(S5,`${esc(d)} พบใน ${g.size} รุ่น (${list(w)}) เป็น familial clustering`)});
+
+  /* 6 Caregiving & household risk */
+  const S6='6. การดูแลและความเสี่ยงในบ้าน (Caregiving & home)';
+  const need=H.filter(careNeed);
+  if(need.length){const cg=H.filter(p=>!need.includes(p)&&age(p)!=null&&age(p)>=18&&need.some(n=>{const r=rel(p.id,n.id);return (r&&pos(r.type))||isPC(p.id,n.id)||isUnion(p.id,n.id)}));
+    add(S6,`<b>Care-dependent member</b>: ${need.map(p=>N(p)+' ('+[age(p)!=null?age(p)+' ปี':'',...(p.dx||[]).filter(d=>CARE.includes(d))].filter(Boolean).join(', ')+')').join(', ')}${cg.length?` ผู้ที่น่าจะเป็น primary caregiver คือ ${list(cg)} ซึ่งเสี่ยง<b>caregiver role strain / burnout</b> ควรประเมินด้วย Zarit Burden Interview และวางแผน respite care`:' ควรระบุว่าใครเป็น primary caregiver'}`,'w');tag('Caregiver role strain risk')}
+  else{const nh=P.filter(p=>!p.home&&!p.dead&&careNeed(p));if(nh.length)add(S6,`${list(nh)} อาจต้องการผู้ดูแลแต่ไม่ได้อยู่บ้านเดียวกับผู้ป่วย ควรถามว่าใครดูแลอยู่ (long-distance caregiving)`,'q')}
+  const sub=H.filter(p=>['Alcohol','Smoking','Substance'].some(d=>has(p,d))),kidH=H.filter(p=>{const a=age(p);return a!=null&&a<18&&!sub.includes(p)});
+  if(sub.length){add(S6,`ในบ้านมีผู้ใช้สุรา บุหรี่ หรือสารเสพติด (${list(sub)})${kidH.length?' และมีเด็กหรือวัยรุ่นอยู่ด้วย ('+list(kidH)+') เป็น Adverse Childhood Experiences (ACEs)'+(sub.some(p=>has(p,'Smoking'))?' และเด็กได้รับ secondhand smoke':''):''}`,'w');if(kidH.length)tag('ACEs exposure')}
+  const k5=H.filter(p=>{const a=age(p);return a!=null&&a<6});if(k5.length)add(S6,`มีเด็กเล็กในบ้าน (${list(k5)}) ติดตาม growth, development (DSPM) และวัคซีนตามวัย`);
+  if(H.some(p=>has(p,'Dementia'))&&H.some(p=>{const a=age(p);return a!=null&&a<12}))add(S6,'มีผู้ป่วย dementia อยู่กับเด็กเล็ก ควรประเมินความปลอดภัยในบ้าน เช่น ยา ของมีคม และเตาแก๊ส');
+
+  /* 7 Recommended next steps */
+  const S7='7. แนวทางประเมินต่อ (Family-oriented next steps)';
+  add(S7,'<b>Family APGAR</b> เพื่อประเมิน family function (Adaptation, Partnership, Growth, Affection, Resolve)');
+  add(S7,'<b>SCREEM</b> เพื่อประเมิน family resources (Social, Cultural, Religious, Economic, Educational, Medical) และใช้ <b>ecomap</b> หาแหล่งสนับสนุนนอกครอบครัว');
+  if(need.length||H.some(p=>age(p)!=null&&age(p)>=75))add(S7,'<b>Home visit</b> โดยใช้ <b>INHOMESSS</b> (Immobility, Nutrition, Home environment, Other people, Medication, Examination, Safety, Spiritual, Services)');
+  if(tags.some(t=>/Triangulation|conflict|cutoff|coalition|Pile-up|Sandwich/i.test(t.t)))add(S7,'จัด <b>family meeting / family conference</b> และตั้งเป้าหมายการทำงานกับครอบครัวตาม Doherty & Baird level 3-4 (feelings and support, systematic assessment and intervention)');
+  if(tags.some(t=>t.lvl==='r'))add(S7,'มีประเด็นที่ควรจัดการก่อน (สีแดง) เช่น ความรุนแรง ความเสี่ยงฆ่าตัวตาย หรือมะเร็งทางพันธุกรรม','r');
+  add(S7,'ทำ <b>family life line</b> เพื่อเรียงเหตุการณ์สำคัญตามเวลา เทียบกับอาการของผู้ป่วย');
+
+  /* 8 gaps */
+  const S8='8. ข้อมูลที่ควรถามเพิ่ม';
+  if(!idx)add(S8,'ยังไม่ได้ระบุผู้ป่วย (index patient)','q');
+  if(gens<3)add(S8,`ตอนนี้มี ${gens} รุ่น ควรเขียนอย่างน้อย 3 รุ่น`,'q');
+  const na=P.filter(p=>!p.dead&&(p.age===''||p.age==null));if(na.length)add(S8,`ยังไม่มีอายุ: ${list(na)}`,'q');
+  const nc=P.filter(p=>p.dead&&!p.cause);if(nc.length)add(S8,`ยังไม่มีสาเหตุการเสียชีวิต: ${list(nc)}`,'q');
+  const caG=P.filter(q=>has(q,'CA')&&!/ca\s+\w/.test(txt(q)));if(caG.length)add(S8,`ควรระบุชนิดมะเร็งและอายุที่เป็นของ ${list(caG)} เพื่อประเมิน hereditary cancer`,'q');
+  if(idx&&parents(idx).length<2)add(S8,'ยังไม่ครบพ่อและแม่ของผู้ป่วย','q');
+
+  out.unshift({sec:'สรุป (Family problem list)',tags});
+  return out.filter(s=>s.tags?s.tags.length:s.items.length);
+}
+function renderAna(){const el=$('ana');if(!el)return;const r=analyze();
+  el.innerHTML=r.map(s=>s.tags?`<h3>${s.sec}</h3><div class="ptags">${s.tags.map(t=>`<span class="${t.lvl}">${esc(t.t)}</span>`).join('')}</div>`:`<h3>${s.sec}</h3><ul>${s.items.map(i=>`<li class="${i.lvl}">${i.t}</li>`).join('')}</ul>`).join('')||'<p>ยังไม่มีข้อมูลพอให้วิเคราะห์</p>'}
+function refresh(full){save();draw();renderPeople();renderAna();if(full)renderEditor()}
+function pick(id){sel=id;confirmDel=null;refresh(true)}
+
+function addRel(kind){const p=byId(sel);if(!p)return;let n;
+  if(kind==='father'||kind==='mother'){const sex=kind==='father'?'M':'F';let u=st.unions.find(x=>x.id===p.parents);
+    if(u){if(u.a&&u.b){toast('มีพ่อแม่ครบแล้ว');return}n=newPerson({sex,name:kind==='father'?'พ่อ':'แม่'});if(!u.a)u.a=n.id;else u.b=n.id}
+    else{n=newPerson({sex,name:kind==='father'?'พ่อ':'แม่'});u={id:nid('u'),a:n.id,b:null,status:'married'};st.unions.push(u);p.parents=u.id}}
+  else if(kind==='spouse'){const sex=p.sex==='M'?'F':p.sex==='F'?'M':'U';const half=unionsOf(p.id).find(u=>!u.a||!u.b);n=newPerson({sex,name:'คู่ของ'+nm(p)});
+    if(half){if(!half.a)half.a=n.id;else half.b=n.id}else st.unions.push({id:nid('u'),a:p.id,b:n.id,status:'married'})}
+  else if(kind==='son'||kind==='daughter'){let ul=unionsOf(p.id);let u=ul[ul.length-1];if(!u){u={id:nid('u'),a:p.id,b:null,status:'married'};st.unions.push(u)}
+    n=newPerson({sex:kind==='son'?'M':'F',name:kind==='son'?'ลูกชาย':'ลูกสาว',parents:u.id});if(ul.length>1)toast('ใส่เป็นลูกของคู่ล่าสุด เปลี่ยนได้ที่ "เป็นลูกของ"')}
+  else if(kind==='preg'){let ul=unionsOf(p.id);let u=ul[ul.length-1];if(!u){u={id:nid('u'),a:p.id,b:null,status:'married'};st.unions.push(u)}n=newPerson({sex:'U',name:'',kind:'preg',parents:u.id})}
+  else if(kind==='sib'){let u=st.unions.find(x=>x.id===p.parents);if(!u){const f=newPerson({sex:'M',name:'พ่อ'}),m=newPerson({sex:'F',name:'แม่'});u={id:nid('u'),a:f.id,b:m.id,status:'married'};st.unions.push(u);p.parents=u.id}
+    n=newPerson({sex:'U',name:'พี่น้อง',parents:u.id})}
+  sel=n.id;confirmDel=null;refresh(true);toast('เพิ่มแล้ว แก้ชื่อ/เพศได้เลย');setTimeout(()=>{const f=$('fName');if(f){f.focus();f.select()}},50)}
+
+function delPerson(id){st.people=st.people.filter(p=>p.id!==id);st.unions.forEach(u=>{if(u.a===id)u.a=null;if(u.b===id)u.b=null});
+  st.unions=st.unions.filter(u=>{if(!u.a&&!u.b||(!(u.a&&u.b)&&!kidsOf(u.id).length)){st.people.forEach(p=>{if(p.parents===u.id)p.parents=null});return false}return true});
+  st.people.forEach(q=>{if(q.twin===id)q.twin=''});st.rels=st.rels.filter(r=>r.a!==id&&r.b!==id);sel=null;confirmDel=null;refresh(true)}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-id]');if(!t)return;const p=byId(sel);
+  if(t.dataset.id&&t.closest('#paper')){setTab('people');pick(t.dataset.id);if(innerWidth<980)$('editor').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(t.dataset.pick){pick(t.dataset.pick);return}
+  if(t.id==='addLoose'){const n=newPerson({name:'คนใหม่'});pick(n.id);return}
+  if(!p)return;
+  if(t.closest('#fSex')&&t.dataset.v){p.sex=t.dataset.v;if(p.gi===p.sex)p.gi='';refresh(true);return}
+  if(t.closest('#fGi')&&t.dataset.v){p.gi=t.dataset.v===p.sex?'':t.dataset.v;refresh(true);return}
+  if(t.dataset.dx){const d=t.dataset.dx;p.dx=p.dx.includes(d)?p.dx.filter(x=>x!==d):[...p.dx,d];refresh(true);return}
+  if(t.dataset.cause){p.cause=p.cause===t.dataset.cause?'':t.dataset.cause;refresh(true);return}
+  if(t.id==='dxAdd'){const v=$('dxNew').value.trim();if(v&&!p.dx.includes(v))p.dx.push(v);refresh(true);return}
+  if(t.dataset.add){addRel(t.dataset.add);return}
+  if(t.dataset.delu){const u=st.unions.find(x=>x.id===t.dataset.delu);if(u){if(kidsOf(u.id).length){if(u.a===p.id)u.a=null;else u.b=null;const o=u.a||u.b;if(o===null){}}else st.unions=st.unions.filter(x=>x!==u)}cleanUnions();refresh(true);return}
+  if(t.dataset.delr){st.rels=st.rels.filter(r=>r.id!==t.dataset.delr);refresh(true);return}
+  if(t.id==='rAdd'){const b=$('rWho').value;if(st.rels.some(r=>(r.a===p.id&&r.b===b)||(r.b===p.id&&r.a===b))){toast('มีความสัมพันธ์กับคนนี้แล้ว แก้ชนิดได้ในรายการ');return}st.rels.push({id:nid('r'),a:p.id,b,type:$('rType').value});refresh(true);return}
+  if(t.id==='delP'){if(confirmDel===p.id)delPerson(p.id);else{confirmDel=p.id;renderEditor()}return}
+});
+document.addEventListener('input',e=>{const p=byId(sel);if(!p)return;const t=e.target;
+  if(t.dataset.uy1||t.dataset.uy2){const u=st.unions.find(x=>x.id===(t.dataset.uy1||t.dataset.uy2));if(u){u[t.dataset.uy1?'y1':'y2']=t.value;refresh(false)}return}
+  if(t.id==='fName'){p.name=t.value;refresh(false);const h=$('editor').querySelector('h2');if(h)h.textContent=nm(p)}
+  else if(t.id==='fAge'){p.age=t.value===''?'':+t.value;refresh(false)}
+  else if(t.id==='fDAge'){p.deathAge=t.value===''?'':+t.value;refresh(false)}
+  else if(t.id==='fCause'){p.cause=t.value;refresh(false)}});
+document.addEventListener('change',e=>{const p=byId(sel);const t=e.target;if(!p)return;
+  if(t.id==='fIndex'){if(t.checked)st.people.forEach(q=>q.index=false);p.index=t.checked;refresh(true)}
+  else if(t.id==='fHome'){p.home=t.checked;refresh(false)}
+  else if(t.id==='fDead'){p.dead=t.checked;if(p.dead&&p.deathAge===''&&p.age!=='')p.deathAge=p.age;refresh(true)}
+  else if(t.id==='fLg'){p.lgbt=t.checked;if(!t.checked){p.gi='';p.orient=''}refresh(true)}
+  else if(t.id==='fOrient'){p.orient=t.value==='het'?'het':t.value;refresh(true)}
+  else if(t.id==='fKind'){p.kind=t.value;refresh(true)}
+  else if(t.id==='fTwin'){const old=byId(p.twin);if(old&&old.twin===p.id)old.twin='';p.twin=t.value;const o=byId(t.value);if(o){const oo=byId(o.twin);if(oo&&oo!==p)oo.twin='';o.twin=p.id;o.twinType=p.twinType}refresh(true)}
+  else if(t.id==='fTwinT'){p.twinType=t.value;const o=byId(p.twin);if(o)o.twinType=t.value;refresh(true)}
+  else if(t.id==='fAdopt'){p.adopted=t.checked;refresh(false)}
+  else if(t.id==='fParents'){p.parents=t.value||null;refresh(true)}
+  else if(t.dataset.ust){const u=st.unions.find(x=>x.id===t.dataset.ust);if(u)u.status=t.value;refresh(true)}
+  else if(t.dataset.rt){const r=st.rels.find(x=>x.id===t.dataset.rt);if(r)r.type=t.value;refresh(false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='dxNew'){e.preventDefault();$('dxAdd').click()}});
+
+/* ---------- cases ---------- */
+function renderCases(){$('caseSel').innerHTML=Object.entries(store.cases).map(([k,c])=>`<option value="${esc(k)}"${k===store.current?' selected':''}>${esc(c.name||'ไม่มีชื่อ')}</option>`).join('');$('caseName').value=st.name;$('delCase').textContent='ลบเคส'}
+function openCase(k){const prevO=st&&st.opts;store.current=k;st=store.cases[k];if(!st.opts&&prevO)st.opts=Object.assign({},prevO);sel=st.people.find(p=>p.index)?.id||st.people[0]?.id||null;zoom=null;renderCases();renderOpts();renderMeta();metaEdit=true;refresh(true);metaEdit=false}
+$('caseSel').addEventListener('change',e=>openCase(e.target.value));
+$('anaCopy').addEventListener('click',async()=>{const t='ข้อสังเกตจาก genogram: '+(st.name||'')+'\n'+[...$('ana').children].map(e=>e.tagName==='H3'?'\n'+e.textContent:(e.className==='ptags'?[...e.children].map(x=>x.textContent).join(', '):[...e.children].map(li=>'- '+li.textContent).join('\n'))).join('\n');
+  try{await navigator.clipboard.writeText(t);toast('คัดลอกแล้ว')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('คัดลอกแล้ว')}catch(_){toast('คัดลอกไม่ได้')}ta.remove()}});
+$('caseName').addEventListener('input',e=>{st.name=e.target.value;save();draw();const o=$('caseSel').selectedOptions[0];if(o)o.textContent=st.name||'ไม่มีชื่อ'});
+$('newCase').addEventListener('click',()=>{const k='c'+Date.now();store.cases[k]=blank();openCase(k);toast('สร้างเคสใหม่แล้ว เริ่มจากผู้ป่วย แล้วกด + พ่อ/แม่/ลูก')});
+$('sampleCase').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(!v)return;const k='c'+Date.now();store.cases[k]=v==='2'?sample2():v==='3'?sample3():sample();openCase(k);toast('เปิดเคสตัวอย่าง (ข้อมูลสมมติ)')});
+let delArm=false;$('delCase').addEventListener('click',()=>{if(!delArm){delArm=true;$('delCase').textContent='แตะอีกครั้งเพื่อลบ';setTimeout(()=>{delArm=false;$('delCase').textContent='ลบเคส'},3000);return}
+  delArm=false;delete store.cases[store.current];const ks=Object.keys(store.cases);if(!ks.length){const k='c'+Date.now();store.cases[k]=blank();ks.push(k)}openCase(ks[0]);toast('ลบเคสแล้ว')});
+
+/* ---------- zoom & export ---------- */
+const setZoom=z=>{zoom=Math.min(2.5,Math.max(.25,z));draw()};
+$('zIn').onclick=()=>setZoom(zoom*1.25);$('zOut').onclick=()=>setZoom(zoom/1.25);$('zFit').onclick=()=>{zoom=null;draw()};
+let dl=null;(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){dl=null}})();
+const fname=ext=>('genogram-'+(st.name||'case')).replace(/[\\/:*?"<>|\s]+/g,'-').slice(0,60)+'.'+ext;
+async function toPng(){const keep=sel;sel=null;draw();const svgStr=lastSvg;sel=keep;draw();
+  try{await document.fonts.ready}catch(e){}
+  const doc=new DOMParser().parseFromString(svgStr,'image/svg+xml');const root=doc.documentElement;const fam=root.getAttribute('font-family')||'sans-serif';
+  const k=2.5,c=document.createElement('canvas');c.width=lastW*k;c.height=lastH*k;const x=c.getContext('2d');x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,lastW,lastH);
+  const n=(e,a,d=0)=>{const v=e.getAttribute(a);return v==null?d:parseFloat(v)};
+  const paint=(e,path)=>{const fill=e.getAttribute('fill'),st=e.getAttribute('stroke');
+    if(fill!=='none'&&e.tagName!=='line'&&e.tagName!=='polyline'){x.fillStyle=fill||'#000';x.fill(path)}
+    if(st&&st!=='none'){x.strokeStyle=st;x.lineWidth=n(e,'stroke-width',1);const da=e.getAttribute('stroke-dasharray');x.setLineDash(da?da.split(/[ ,]+/).map(Number):[]);x.lineJoin=e.getAttribute('stroke-linejoin')||'miter';x.lineCap=e.getAttribute('stroke-linecap')||'butt';x.stroke(path)}};
+  const walk=el=>{for(const e of el.children){const t=e.tagName;
+    if(t==='g'){x.save();const tr=e.getAttribute('transform');const m=tr&&tr.match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/);if(m)x.translate(+m[1],+m[2]);const sm=tr&&tr.match(/scale\(([-\d.]+)\)/);if(sm)x.scale(+sm[1],+sm[1]);walk(e);x.restore();continue}
+    let p=null;
+    if(t==='rect'){p=new Path2D();const rx=n(e,'rx');if(rx&&p.roundRect)p.roundRect(n(e,'x'),n(e,'y'),n(e,'width'),n(e,'height'),rx);else p.rect(n(e,'x'),n(e,'y'),n(e,'width'),n(e,'height'))}
+    else if(t==='circle'){p=new Path2D();p.arc(n(e,'cx'),n(e,'cy'),n(e,'r'),0,Math.PI*2)}
+    else if(t==='path')p=new Path2D(e.getAttribute('d'));
+    else if(t==='line'){p=new Path2D();p.moveTo(n(e,'x1'),n(e,'y1'));p.lineTo(n(e,'x2'),n(e,'y2'))}
+    else if(t==='polyline'){p=new Path2D();e.getAttribute('points').trim().split(/\s+/).forEach((q,i)=>{const [a,b]=q.split(',').map(Number);i?p.lineTo(a,b):p.moveTo(a,b)})}
+    else if(t==='text'){x.font=`${e.getAttribute('font-weight')||400} ${n(e,'font-size',14)}px ${fam}`;const an=e.getAttribute('text-anchor');x.textAlign=an==='middle'?'center':an==='end'?'right':'left';x.textBaseline='alphabetic';if(e.getAttribute('stroke')){x.strokeStyle=e.getAttribute('stroke');x.lineWidth=n(e,'stroke-width',1);x.lineJoin='round';x.strokeText(e.textContent,n(e,'x'),n(e,'y'))}x.fillStyle=e.getAttribute('fill')||'#000';x.fillText(e.textContent,n(e,'x'),n(e,'y'));continue}
+    if(p)paint(e,p)}};
+  walk(root);return c}
+function showImg(url,msg){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box"><p style="margin:0 0 10px">${esc(msg)}</p><img alt="genogram"><div style="text-align:right;margin-top:10px"><button class="tb pri">ปิด</button></div></div>`;m.querySelector('img').src=url;m.addEventListener('click',e=>{if(e.target===m||e.target.tagName==='BUTTON')m.remove()});document.body.appendChild(m)}
+async function saveFile(name,data,fallbackUrl){if(dl){try{await dl.save({filename:name,data});toast('บันทึกแล้ว');return}catch(e){if(e&&e.code==='declined')return}}
+  if(!window.claude){try{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return}catch(e){}}
+  if(fallbackUrl)showImg(fallbackUrl,'กดค้างที่รูป แล้วเลือก "บันทึกรูปภาพ" (หรือคลิกขวา > Save image)');else toast('อุปกรณ์นี้บันทึกไฟล์ไม่ได้')}
+$('exPng').onclick=async()=>{try{const c=await toPng();const url=c.toDataURL('image/png');const blob=await new Promise(r=>c.toBlob(r,'image/png'));await saveFile(fname('png'),blob,url)}catch(e){toast('สร้างรูปไม่สำเร็จ')}};
+$('exPdf').onclick=async()=>{try{const c=await toPng();const url=c.toDataURL('image/png');const J=window.jspdf&&window.jspdf.jsPDF;if(!J){await saveFile(fname('png'),await new Promise(r=>c.toBlob(r,'image/png')),url);return}
+  const [pw,ph]=lastPage;const pdf=new J({orientation:pw>ph?'l':'p',unit:'mm',format:[Math.min(pw,ph),Math.max(pw,ph)]});pdf.addImage(url,'PNG',0,0,pw,ph);
+  await saveFile(fname('pdf'),pdf.output('arraybuffer'),url)}catch(e){toast('สร้าง PDF ไม่สำเร็จ')}};
+$('exJson').onclick=()=>saveFile(fname('json'),JSON.stringify(st,null,1),null);
+$('imJson').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.people)||!Array.isArray(j.unions))throw 0;j.rels=j.rels||[];migrate(j);j.seq=j.seq||999;const k='c'+Date.now();store.cases[k]=j;openCase(k);toast('นำเข้าแล้ว')}catch(err){toast('ไฟล์ไม่ถูกต้อง')}e.target.value=''});
+$('oFont').innerHTML=FONTS.map(f=>`<option value="${f}" style="font-family:'${f}'">${f}</option>`).join('');
+const MF=[['mRec','rec'],['mPlace','place'],['mMade','made'],['mNote','note']];
+function metaPrev(){const m=M();const l=[];if(m.rec)l.push('<b style="color:var(--ink)">ผู้บันทึก: '+esc(m.rec)+'</b>');if(m.place)l.push('สถานที่: '+esc(m.place));if(m.made)l.push('วันที่: '+esc(thDate(m.made)));if(m.note&&m.note.trim())l.push(esc(m.note.trim()).replace(/\n/g,'<br>'));$('mPrev').innerHTML=l.length?l.map(x=>`<div>${x}</div>`).join(''):'<div>ตัวอย่างจะขึ้นที่นี่</div>'}
+function renderMeta(){const m=M();MF.forEach(([id,k])=>$(id).value=m[k]||'');metaPrev()}
+MF.forEach(([id,k])=>$(id).addEventListener('input',e=>{M()[k]=e.target.value;save();metaPrev();draw()}));
+function setSkin(k){if(k)document.documentElement.dataset.skin=k;else delete document.documentElement.dataset.skin;document.querySelectorAll('#skins button').forEach(b=>b.classList.toggle('on',b.dataset.skin===(k||'')));try{localStorage.setItem('genogram.skin',k||'')}catch(e){}try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=CV('--green','#00463c')}catch(e){}}
+$('skins').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSkin(b.dataset.skin);draw()});
+try{setSkin(localStorage.getItem('genogram.skin')||'')}catch(e){setSkin('')}
+function setTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==t);try{localStorage.setItem('genogram.tab',t)}catch(e){}}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)setTab(b.dataset.tab)});
+try{const t=localStorage.getItem('genogram.tab');if(t&&document.querySelector(`[data-panel="${t}"]`))setTab(t)}catch(e){}
+const COLL={rel:[['close','ใกล้ชิด'],['fused','ใกล้ชิดมาก'],['distant','ห่างเหิน'],['conflict','ขัดแย้ง'],['hostile','รุนแรง'],['cutoff','ตัดขาด']],txt:[['name','ชื่อ / อายุ'],['dx','โรคประจำตัว'],['gender','เพศสภาพ / LGBTQ+'],['other','สาเหตุการตาย']]};
+function renderCols(){const c=COL();[['colRel','rel'],['colTxt','txt']].forEach(([id,k])=>{$(id).innerHTML=COLL[k].map(([key,lab])=>`<label><input type="color" data-col="${key}" value="${c[key]}">${lab}</label>`).join('')})}
+function renderOpts(){const o=O();renderCols();$('oPage').value=o.page;document.querySelectorAll('#oOrient button').forEach(b=>b.classList.toggle('on',b.dataset.v===o.orient));$('oOrient').hidden=o.page==='custom';$('oCustom').hidden=o.page!=='custom';const [cw,ch]=pageDims(o);$('oCw').value=Math.round(cw);$('oCh').value=Math.round(ch);$('oLegend').checked=!!o.legend;$('oFont').value=o.font;[['oFs','fs','%'],['oSym','sym','px'],['oGap','gap','%'],['oVg','vg','%'],['oPad','pad','px']].forEach(([id,k,u])=>{$(id).value=o[k];$(id+'V').textContent=o[k]+u})}
+[['oFs','fs','%'],['oSym','sym','px'],['oGap','gap','%'],['oVg','vg','%'],['oPad','pad','px']].forEach(([id,k,u])=>$(id).addEventListener('input',e=>{st.opts=Object.assign(O(),{[k]:+e.target.value});$(id+'V').textContent=e.target.value+u;save();draw()}));
+$('oFont').addEventListener('change',async e=>{st.opts=Object.assign(O(),{font:e.target.value});save();try{await document.fonts.load(`700 16px "${e.target.value}"`);await document.fonts.load(`400 16px "${e.target.value}"`)}catch(err){}draw()});
+const setO=(p,fit)=>{st.opts=Object.assign(O(),p);save();renderOpts();if(fit)zoom=null;draw()};
+$('oPage').addEventListener('change',e=>{const v=e.target.value;if(v==='custom'){const [w,h]=pageDims(O());setO({page:v,cw:Math.round(w),ch:Math.round(h)},1)}else setO({page:v},1)});
+$('oOrient').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)setO({orient:b.dataset.v},1)});
+['oCw','oCh'].forEach(id=>$(id).addEventListener('change',e=>setO({[id==='oCw'?'cw':'ch']:Math.min(1200,Math.max(50,+e.target.value||0))},1)));
+$('oLegend').addEventListener('change',e=>setO({legend:e.target.checked}));
+const runSmart=()=>{toast('กำลังจัดขนาด...');setTimeout(smartFit,40)};$('oSmart').onclick=runSmart;$('oSmart2').onclick=runSmart;
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.col;if(!k)return;const o=O();o.colors=Object.assign({},o.colors||{},{[k]:e.target.value});st.opts=o;save();draw()},true);
+$('colReset').onclick=()=>{const o=O();delete o.colors;st.opts=o;save();renderCols();draw()};
+$('oReset').onclick=()=>{st.opts=Object.assign({},DEFO);save();renderOpts();draw()};
+try{document.fonts.ready.then(()=>draw())}catch(e){}
+let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(zoom!=null&&$('paper').clientWidth)draw()},120)}).observe($('paper'));
+
+sel=st.people.find(p=>p.index)?.id||null;M();renderCases();renderOpts();renderMeta();metaEdit=true;refresh(true);metaEdit=false;
+}
+</script>
+
+</body>
+</html>
