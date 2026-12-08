@@ -40,7 +40,9 @@ h1{font-size:26px;line-height:1;letter-spacing:-.02em;margin:0;font-weight:700}
 .hb{font-size:14px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap}
 .hb:hover{background:rgba(255,255,255,.12)}
 .cases select.hb{flex:0 0 auto;width:auto;max-width:none}
-#sampleCase option{color:#13201c;background:#fff}
+.cases select optgroup{color:#13201c;background:#fff}
+@media(max-width:600px){.cases #caseSel{flex:1 1 100%}}
+@media(min-width:601px){.cases{flex-wrap:nowrap}.cases .hb{flex:none}}
 :root[data-skin=bat] header{box-shadow:inset 0 -3px 0 #f5c518}:root[data-skin=bat] .tb.pri{border-color:light-dark(#15171b,#4a4f58)}
 :root[data-skin=spider] header{box-shadow:inset 0 -3px 0 #1d4fb8}:root[data-skin=poke] header{box-shadow:inset 0 -3px 0 #ffcb05}:root[data-skin=earth] header{box-shadow:inset 0 -3px 0 #8a9a5b}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -149,9 +151,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
     </div>
     <div class="cases">
       <select id="caseSel" aria-label="เลือกเคส"></select>
-      <input id="caseName" type="text" aria-label="ชื่อเคส" placeholder="ชื่อเคส">
       <button class="hb solid" id="newCase">+ เคสใหม่</button>
-      <select class="hb" id="sampleCase" aria-label="เปิดเคสตัวอย่าง"><option value="">ตัวอย่าง ▾</option><option value="1">ตัวอย่างพื้นฐาน</option><option value="2">ซับซ้อน 1: ยายเลี้ยงหลาน</option><option value="3">ซับซ้อน 2: ลูกสาวผู้ดูแล</option></select>
       <button class="hb" id="delCase">ลบเคส</button>
     </div>
   </div>
@@ -191,6 +191,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
     <div data-panel="meta" hidden>
       <div class="card">
         <h2>ข้อมูลกำกับ</h2>
+        <label class="f" style="margin-bottom:12px">ชื่อเคส<input type="text" id="caseName" placeholder="ชื่อเคส"></label>
         <div class="row">
           <label class="f">ผู้บันทึก<input type="text" id="mRec" placeholder="เช่น นพ. ก."></label>
           <label class="f">สถานที่<input type="text" id="mPlace" placeholder="เช่น OPD FM, เยี่ยมบ้าน"></label>
@@ -869,14 +870,13 @@ document.addEventListener('change',e=>{const p=byId(sel);const t=e.target;if(!p)
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='dxNew'){e.preventDefault();$('dxAdd').click()}});
 
 /* ---------- cases ---------- */
-function renderCases(){$('caseSel').innerHTML=Object.entries(store.cases).map(([k,c])=>`<option value="${esc(k)}"${k===store.current?' selected':''}>${esc(c.name||'ไม่มีชื่อ')}</option>`).join('');$('caseName').value=st.name;$('delCase').textContent='ลบเคส'}
+function renderCases(){$('caseSel').innerHTML=Object.entries(store.cases).map(([k,c])=>`<option value="${esc(k)}"${k===store.current?' selected':''}>${esc(c.name||'ไม่มีชื่อ')}</option>`).join('')+'<optgroup label="เปิดเคสตัวอย่าง (ข้อมูลสมมติ)"><option value="__s1">ตัวอย่างพื้นฐาน</option><option value="__s2">ซับซ้อน 1: ยายเลี้ยงหลาน</option><option value="__s3">ซับซ้อน 2: ลูกสาวผู้ดูแล</option></optgroup>';$('caseName').value=st.name;$('delCase').textContent='ลบเคส'}
 function openCase(k){const prevO=st&&st.opts;store.current=k;st=store.cases[k];if(!st.opts&&prevO)st.opts=Object.assign({},prevO);sel=st.people.find(p=>p.index)?.id||st.people[0]?.id||null;zoom=null;renderCases();renderOpts();renderMeta();metaEdit=true;refresh(true);metaEdit=false}
-$('caseSel').addEventListener('change',e=>openCase(e.target.value));
+$('caseSel').addEventListener('change',e=>{const v=e.target.value;if(v.startsWith('__s')){const k='c'+Date.now();store.cases[k]=v==='__s2'?sample2():v==='__s3'?sample3():sample();openCase(k);toast('เปิดเคสตัวอย่าง (ข้อมูลสมมติ)');return}openCase(v)});
 $('anaCopy').addEventListener('click',async()=>{const t='ข้อสังเกตจาก genogram: '+(st.name||'')+'\n'+[...$('ana').children].map(e=>e.tagName==='H3'?'\n'+e.textContent:(e.className==='ptags'?[...e.children].map(x=>x.textContent).join(', '):[...e.children].map(li=>'- '+li.textContent).join('\n'))).join('\n');
   try{await navigator.clipboard.writeText(t);toast('คัดลอกแล้ว')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('คัดลอกแล้ว')}catch(_){toast('คัดลอกไม่ได้')}ta.remove()}});
 $('caseName').addEventListener('input',e=>{st.name=e.target.value;save();draw();const o=$('caseSel').selectedOptions[0];if(o)o.textContent=st.name||'ไม่มีชื่อ'});
 $('newCase').addEventListener('click',()=>{const k='c'+Date.now();store.cases[k]=blank();openCase(k);toast('สร้างเคสใหม่แล้ว เริ่มจากผู้ป่วย แล้วกด + พ่อ/แม่/ลูก')});
-$('sampleCase').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(!v)return;const k='c'+Date.now();store.cases[k]=v==='2'?sample2():v==='3'?sample3():sample();openCase(k);toast('เปิดเคสตัวอย่าง (ข้อมูลสมมติ)')});
 let delArm=false;$('delCase').addEventListener('click',()=>{if(!delArm){delArm=true;$('delCase').textContent='แตะอีกครั้งเพื่อลบ';setTimeout(()=>{delArm=false;$('delCase').textContent='ลบเคส'},3000);return}
   delArm=false;delete store.cases[store.current];const ks=Object.keys(store.cases);if(!ks.length){const k='c'+Date.now();store.cases[k]=blank();ks.push(k)}openCase(ks[0]);toast('ลบเคสแล้ว')});
 

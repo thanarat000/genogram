@@ -17,6 +17,7 @@
 - ธีมแอป 5 แบบ: คลินิก, Earth, Spider, Bat, Poké (รองรับโหมดมืด)
 - ข้อมูลกำกับ: ผู้บันทึก สถานที่ วันที่ หมายเหตุ (แสดงมุมขวาล่างของผัง)
 - **วิเคราะห์ครอบครัว** ตามกรอบเวชศาสตร์ครอบครัว: family structure, family life cycle (Duvall, Carter & McGoldrick), family crisis (Double ABCX), Bowen family systems, family medical history (premature ASCVD, HBOC, Lynch), caregiver role strain, ACEs และ next steps (Family APGAR, SCREEM, INHOMESSS)
+- เมนูเลือกเคสด้านบนมีเคสตัวอย่าง (ข้อมูลสมมติ) 3 แบบ ส่วนชื่อเคสแก้ได้ที่แท็บข้อมูลกำกับ
 - Export เป็น PNG และ PDF, สำรอง/นำเข้าข้อมูลเป็น JSON, เก็บได้หลายเคส
 - แท็บอ้างอิง: หลักการเขียนและเอกสารอ้างอิง (NSGC 2008/2022, McGoldrick, แบบฟอร์มผังครอบครัวของไทย ฯลฯ)
 
