@@ -311,7 +311,7 @@ const ORS={bi:'Bi',pan:'Pan',ace:'Ace',q:'Questioning',other:'Queer'};
 function orLabel(p){if(p.orient==='same'){const g=(p.gi||p.sex);return g==='M'?'Gay':g==='F'?'Lesbian':'Same-gender'}return ORS[p.orient]||''}
 const KD={person:'บุคคล',preg:'กำลังตั้งครรภ์',sab:'แท้งเอง (SAB)',top:'ยุติการตั้งครรภ์ (TOP)',sb:'ตายคลอด (stillbirth)'};
 const RT={close:'ใกล้ชิด',fused:'ใกล้ชิดมาก/พึ่งพากันมาก',distant:'ห่างเหิน',conflict:'ขัดแย้ง',hostile:'รุนแรง/ทำร้าย',cutoff:'ตัดขาด'};
-const DCOL={close:'#1a8f5a',fused:'#1a8f5a',distant:'#7a8790',conflict:'#d6453d',hostile:'#a0141a',cutoff:'#2563b0',name:'#14201d',dx:'#c23a26',gender:'#7b3fc4',other:'#14201d'};
+const DCOL={close:'#1a8f5a',fused:'#1a8f5a',distant:'#7a8790',conflict:'#d6453d',hostile:'#a0141a',cutoff:'#d6453d',name:'#14201d',dx:'#c23a26',gender:'#7b3fc4',other:'#14201d'};
 const COL=()=>Object.assign({},DCOL,(st&&st.opts&&st.opts.colors)||{});
 let S=44,SP=120,GU=130,ROWH=200,FS=1,HW={},UD=32;
 const FONTS=['IBM Plex Sans Thai','Sarabun','Prompt','Noto Sans Thai','Kanit','Chakra Petch'];
