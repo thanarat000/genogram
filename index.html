@@ -259,7 +259,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
           <li>สามีอยู่ซ้าย ภรรยาอยู่ขวา; ลูกเรียงจากคนโตทางซ้ายไปคนเล็กทางขวา</li>
           <li>เส้นสมรสลากลงจากสัญลักษณ์แล้วต่อกัน; แยกกันอยู่ = /, หย่า = //, อยู่ด้วยกันไม่จดทะเบียน = เส้นประ; เขียนปี m. (แต่ง), d. (หย่า), s. (แยก)</li>
           <li>คนที่อยู่บ้านเดียวกันล้อมด้วยเส้นประ; ควรเขียนอย่างน้อย 3 รุ่น</li>
-          <li>ความสัมพันธ์: ใกล้ชิด = เส้นคู่, ใกล้ชิดมาก = เส้นสามเส้น, ห่างเหิน = เส้นจุด, ขัดแย้ง = ซิกแซก, ตัดขาด = เส้นมีขีดตัด</li>
+          <li>ความสัมพันธ์: ใกล้ชิด = เส้นคู่, ใกล้ชิดมาก = เส้นสามเส้น, ห่างเหิน = เส้นจุด, ขัดแย้ง = ซิกแซก, ตัดขาด = เส้นขาดเป็นช่องว่างระหว่างสองขีด (──┤ ├──)</li>
           <li>ตั้งครรภ์ = สามเหลี่ยม, แท้งเอง = สามเหลี่ยมทึบเล็ก, ยุติการตั้งครรภ์ = สามเหลี่ยมมีขีด, แฝด = เส้นแยกจากจุดเดียว (แฝดเหมือนมีขีดเชื่อม), บุตรบุญธรรม = เส้นประ</li>
           <li>LGBTQ+: รูปนอก = เพศสภาพ, รูปใน = เพศกำเนิด; Gay/Lesbian = สามเหลี่ยมคว่ำในสัญลักษณ์, Bisexual = สามเหลี่ยมคว่ำเส้นประ</li>
           <li>ระบุผู้บันทึก สถานที่ และวันที่ทำ/ปรับปรุง</li>
@@ -462,7 +462,11 @@ function relSvg(type,pts){const c=COL()[type],k=Math.max(1,S/44);
   if(type==='distant')return pl(pts,c,2,'stroke-dasharray="2 6" stroke-linecap="round"');
   if(type==='conflict')return pl(zig(pts),c,2);
   if(type==='hostile')return pl(zig(pts,7),c,2)+pl(offs(pts,5*k),c,1.4)+pl(offs(pts,-5*k),c,1.4);
-  if(type==='cutoff'){const m=Math.floor(pts.length/2),a=pts[m-3],b=pts[m+3],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;const bar=o=>{const cx=pts[m][0]+dx/L*o,cy=pts[m][1]+dy/L*o;return `<line x1="${cx-dy/L*9}" y1="${cy+dx/L*9}" x2="${cx+dy/L*9}" y2="${cy-dx/L*9}" stroke="${c}" stroke-width="2.4"/>`};return pl(pts,c,2)+bar(-4)+bar(4)}
+  if(type==='cutoff'){const acc=[0];for(let i=1;i<pts.length;i++)acc.push(acc[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+    const mid=acc[Math.floor(pts.length/2)],g=Math.min(6*k,acc[acc.length-1]*.2),h=9*k;
+    const at=s=>{let i=1;while(i<pts.length-1&&acc[i]<s)i++;const a=pts[i-1],b=pts[i],D=(acc[i]-acc[i-1])||1,t=(s-acc[i-1])/D;return {p:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],u:[(b[0]-a[0])/D,(b[1]-a[1])/D]}};
+    const A=at(mid-g),B=at(mid+g),bar=({p,u})=>pl([[p[0]-u[1]*h,p[1]+u[0]*h],[p[0]+u[1]*h,p[1]-u[0]*h]],c,2.4);
+    return pl(pts.filter((_,i)=>acc[i]<mid-g).concat([A.p]),c,2)+pl([B.p].concat(pts.filter((_,i)=>acc[i]>mid+g)),c,2)+bar(A)+bar(B)}
   return ''}
 function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of pts.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
 
